@@ -8,6 +8,7 @@ const asyncHandler = require("./utils/asyncHandler");
 const errorMiddleware = require("./middleware/errorMiddleware");
 const sequelize = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
+const hotelRoutes = require("./routes/hotelRoutes");
 
 const app = express();
 
@@ -47,9 +48,28 @@ app.get("/api/ready", asyncHandler(async (req, res) => {
     });
 }));
 
+
 // Authentication routes
 
 app.use("/api/auth", authRoutes);
+
+
+// Hotel routes
+
+app.use("/api/hotels", hotelRoutes);
+
+
+// Handle unknown routes
+
+app.use((req, res, next) => {
+
+    next(new AppError("Route not found", 404));
+});
+
+
+// Global error middleware
+
+app.use(errorMiddleware);
 
 // Handle unknown routes
 app.use((req, res, next) => {
