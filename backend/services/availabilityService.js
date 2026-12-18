@@ -11,17 +11,27 @@ const {
 
 // Calculate minimum available inventory
 
-function availableRooms(totalRooms, bookings, checkIn, checkOut) {
+// Find the maximum number of occupied rooms
+
+function peakOccupancy(
+    bookings,
+    checkIn,
+    checkOut = "9999-12-31"
+) {
 
     const changes = new Map();
 
     for (const b of bookings) {
 
         const start =
-            b.checkIn < checkIn ? checkIn : b.checkIn;
+            b.checkIn < checkIn
+                ? checkIn
+                : b.checkIn;
 
         const end =
-            b.checkOut > checkOut ? checkOut : b.checkOut;
+            b.checkOut > checkOut
+                ? checkOut
+                : b.checkOut;
 
         if (start >= end) {
             continue;
@@ -48,9 +58,27 @@ function availableRooms(totalRooms, bookings, checkIn, checkOut) {
         peak = Math.max(peak, occupied);
     }
 
-    return Math.max(0, totalRooms - peak);
+    return peak;
 }
 
+
+// Calculate remaining room inventory
+
+function availableRooms(
+    totalRooms,
+    bookings,
+    checkIn,
+    checkOut
+) {
+
+    const peak = peakOccupancy(
+        bookings,
+        checkIn,
+        checkOut
+    );
+
+    return Math.max(0, totalRooms - peak);
+}
 
 // Calculate booking price
 
@@ -197,5 +225,6 @@ async function checkAvailability(input, transaction) {
 module.exports = {
     availableRooms,
     totalPricePaise,
-    checkAvailability
+    checkAvailability,
+    peakOccupancy
 };

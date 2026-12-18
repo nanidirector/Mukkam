@@ -1,0 +1,178 @@
+/* Main dashboard */
+
+.desk {
+    width: min(960px, 95vw);
+    max-height: 90vh;
+    border: 0;
+    border-radius: 22px;
+    background: #f6f8f5;
+    color: #153c39;
+    padding: clamp(14px, 3vw, 34px);
+    overflow-wrap: anywhere;
+}
+
+.desk::backdrop {
+    background: #092820aa;
+    backdrop-filter: blur(4px);
+}
+
+.desk fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+/* Dashboard navigation */
+
+.desk .bar,
+.desk .tabs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.desk .bar b {
+    margin-right: auto;
+}
+
+.desk .tabs {
+    margin: 22px 0 14px;
+}
+
+.desk button {
+    height: auto;
+    min-height: 40px;
+    padding: 8px 14px;
+}
+
+.desk .tabs button[aria-pressed="false"] {
+    color: #164b42;
+    background: #dfece6;
+}
+
+.desk .danger {
+    color: #942d1c;
+    background: #ffe9e1;
+}
+
+/* Dashboard cards */
+
+.desk .panel,
+.desk details,
+.desk .metrics > div {
+    background: white;
+    border: 1px solid #dae5de;
+    border-radius: 14px;
+    padding: 16px;
+    margin: 12px 0;
+}
+
+.desk summary {
+    cursor: pointer;
+    font-weight: 650;
+}
+
+.desk h3 {
+    margin-top: 22px;
+}
+
+/* Statistics and forms */
+
+.desk .metrics,
+.desk form {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+
+    gap: 14px;
+    align-items: end;
+}
+
+.desk label,
+.desk .metrics {
+    text-transform: capitalize;
+}
+
+.desk form {
+    position: static;
+    margin: 14px 0;
+    box-shadow: none;
+    border: 0;
+    background: transparent;
+    padding: 0;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+}
+
+.desk form > * {
+    grid-column: auto;
+    min-width: 0;
+}
+
+/* Input fields */
+
+.desk input,
+.desk select {
+    width: 100%;
+    height: 44px;
+    margin-top: 6px;
+    font-size: 16px;
+}
+
+.desk select {
+    border: 1px solid #d6dfd9;
+    border-radius: 10px;
+    padding: 0 10px;
+}
+
+/* Hotel photos */
+
+.desk img {
+    width: 136px;
+    height: 96px;
+    display: block;
+    border-radius: 10px;
+    margin-bottom: 6px;
+}
+
+/* Status messages */
+
+.desk [role="status"]:not(:empty) {
+    background: #fff0d8;
+    border-radius: 10px;
+    padding: 12px;
+    margin: 10px 0;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 600px) {
+
+    .desk .metrics,
+    .desk .tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .desk .metrics > div {
+        margin: 0;
+        padding: 12px;
+    }
+
+    .desk .bar > b {
+        flex-basis: 100%;
+    }
+
+    .desk h2 {
+        font-size: 28px;
+    }
+
+    nav button {
+        height: auto;
+        min-height: 44px;
+    }
+}
