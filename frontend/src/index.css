@@ -1,387 +1,1383 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap");
+
+/* Global design */
+
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
+}
+
+:root {
+  --ink: #102f32;
+  --accent: #c84820;
+  --line: #dfe5e1;
+  --muted: #576e71;
 }
 
 body {
-    margin: 0;
-    background: #faf9f5;
-    color: #153c39;
-    font: 16px/1.5 system-ui, sans-serif;
+  margin: 0;
+  background: #fcfcf9;
+  color: var(--ink);
+  font: 16px/1.5 "DM Sans", system-ui, sans-serif;
 }
 
 main {
-    width: min(1160px, 92%);
-    margin: auto;
-    padding-bottom: 60px;
-}
-
-/* Navigation */
-
-nav,
-footer,
-.price {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-nav {
-    padding: 20px 0;
+  width: min(1280px, 93%);
+  margin: auto;
 }
 
 a {
-    color: inherit;
-    font-weight: 650;
-    text-decoration: none;
+  color: inherit;
+  text-decoration: none;
 }
 
-.brand {
-    font-size: 28px;
-    letter-spacing: -1.5px;
-    font-weight: 850;
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
 }
 
-.brand span {
-    color: #c45430;
+button,
+summary,
+select {
+  cursor: pointer;
 }
 
-/* Landscape illustration */
-
-.landscape {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    border-radius: 22px;
-
-    background:
-        radial-gradient(
-            circle at 76% 38%,
-            #ffdf99 0 7%,
-            transparent 7.2%
-        ),
-        linear-gradient(
-            155deg,
-            #92d4c9,
-            #ffe1b2 70%,
-            #efa374
-        );
+button,
+.plain,
+.brand,
+.scenes,
+.filters,
+.between,
+.heading,
+nav,
+footer,
+.stepper,
+.rate,
+.perks,
+.thumbs {
+  display: flex;
+  align-items: center;
+  gap: 9px;
 }
 
-.landscape::before,
-.landscape::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: #498e82;
-
-    clip-path: polygon(
-        0 73%,
-        18% 81%,
-        38% 61%,
-        49% 72%,
-        67% 43%,
-        76% 60%,
-        94% 27%,
-        100% 38%,
-        100% 100%,
-        0 100%
-    );
+button {
+  border: 0;
+  border-radius: 12px;
+  background: #114b48;
+  color: white;
+  justify-content: center;
+  padding: 12px 19px;
+  font-size: 15px;
+  font-weight: 700;
+  transition: filter 0.2s;
 }
 
-.landscape::after {
-    background: #13534e;
-
-    clip-path: polygon(
-        0 84%,
-        28% 95%,
-        60% 69%,
-        72% 82%,
-        100% 53%,
-        100% 100%,
-        0 100%
-    );
+button:hover {
+  filter: brightness(1.12);
 }
 
-/* Hero section */
-
-header {
-    padding: 48px 6% 110px;
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 
-header small {
-    letter-spacing: 3px;
-    font-weight: 750;
+:focus-visible {
+  outline: 3px solid #ea8656;
+  outline-offset: 3px;
+}
+
+.plain {
+  background: none;
+  color: var(--ink);
+  padding: 8px;
+}
+
+.plain:hover,
+nav a:hover {
+  color: var(--accent);
+}
+
+p {
+  color: var(--muted);
+  margin: 8px 0;
 }
 
 h1,
 h2 {
-    margin: 6px 0;
-    font: 600 clamp(39px, 6vw, 80px)/1.1 Georgia, serif;
-    letter-spacing: -0.045em;
+  font: 400 clamp(32px, 3vw, 43px)/1.1
+    "DM Serif Display", Georgia, serif;
+  letter-spacing: -0.035em;
+  margin: 0;
 }
 
-h2 {
-    font-size: 36px;
-    overflow-wrap: anywhere;
+h3 {
+  margin: 10px 0 6px;
+  font-size: 23px;
+  letter-spacing: -0.6px;
 }
 
-/* Search form */
-
-form,
-article {
-    background: white;
-    border: 1px solid #e1e7e1;
-    border-radius: 18px;
-    padding: 20px;
+h2,
+h3,
+p {
+  overflow-wrap: anywhere;
 }
 
-form {
-    position: relative;
-    margin: -56px 3% 42px;
-    display: grid;
-    gap: 12px;
-    align-items: end;
-
-    grid-template-columns:
-        1.4fr 1.2fr 1.2fr .65fr .65fr auto;
-
-    box-shadow: 0 12px 30px #12352e12;
+svg {
+  vertical-align: middle;
+  flex-shrink: 0;
 }
 
-label,
-small {
-    font-size: 14px;
-    font-weight: 650;
+img {
+  display: block;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
 }
 
-label {
-    min-width: 0;
+img[hidden] {
+  display: none;
 }
 
-input,
-button {
-    font: inherit;
-    border-radius: 10px;
-    padding: 0 12px;
-    height: 46px;
+/* Navigation */
+
+nav {
+  gap: clamp(12px, 2.5vw, 38px);
+  min-height: 82px;
+  font-weight: 600;
 }
 
-input {
-    width: 100%;
-    min-width: 0;
-    margin-top: 6px;
-    color: inherit;
-    background: #fafbf8;
-    border: 1px solid #d6dfd9;
+.brand {
+  margin-right: auto;
+  gap: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
 }
 
-button {
-    border: 0;
-    cursor: pointer;
-    color: white;
-    background: #126356;
-    font-weight: 650;
-    padding: 0 20px;
+.brand svg {
+  color: var(--accent);
+  margin-right: 8px;
 }
 
-button:hover {
-    background: #0b443b;
+.brand span {
+  color: var(--accent);
 }
 
-button:disabled {
-    opacity: .55;
-    cursor: default;
+nav > button:last-child {
+  border-radius: 30px;
+}
+
+/* Hero banner */
+
+.hero,
+.picture,
+.cities button {
+  position: relative;
+  overflow: hidden;
+  background-color: #214946;
+}
+
+.hero {
+  height: clamp(390px, 34vw, 485px);
+  border-radius: 28px;
+  background-size: cover;
+  background-position: center 58%;
+  color: white;
+  display: flex;
+  align-items: center;
+  padding: 0 6% 42px;
+  isolation: isolate;
+}
+
+.hero::before,
+.cities button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      #071f24ca,
+      transparent 85%
+    ),
+    linear-gradient(
+      transparent 55%,
+      #071e2455
+    );
+  z-index: -1;
+}
+
+.intro small {
+  letter-spacing: 3px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.intro small::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 37px;
+  height: 2px;
+  background: #ffd293;
+  margin-right: 12px;
+}
+
+h1 {
+  font-size: clamp(56px, 5.8vw, 86px);
+  line-height: 0.99;
+  margin: 16px 0;
+}
+
+h1 em {
+  display: block;
+  color: #ffdeb2;
+}
+
+.intro p {
+  color: white;
+  font-size: 17px;
+}
+
+.scenes {
+  position: absolute;
+  bottom: 82px;
+  right: 4%;
+}
+
+.scenes button {
+  background: #10272852;
+  border: 1px solid #ffffff96;
+  border-radius: 40px;
+  padding: 9px;
+}
+
+.scenes button:first-child {
+  border: 0;
+  padding-inline: 15px;
+}
+
+/* Floating search bar */
+
+.finder {
+  display: grid;
+  grid-template-columns:
+    1.5fr 1.2fr 1.2fr 1.35fr auto;
+  align-items: center;
+  margin: -51px 4% 0;
+  position: relative;
+  z-index: 2;
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 12px 34px #1837341a;
+}
+
+.finder label,
+.party summary {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  column-gap: 8px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 800;
+  min-width: 0;
+}
+
+.finder label {
+  border-right: 1px solid var(--line);
+}
+
+.finder svg {
+  width: 20px;
+  color: #357b70;
+}
+
+.finder input,
+.party span {
+  grid-column: 2;
+  width: 100%;
+  border: 0;
+  background: none;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  padding: 4px 0;
+}
+
+.search {
+  background: var(--accent);
+  height: 62px;
+  padding-inline: 25px;
+  font-size: 17px;
+}
+
+.search svg {
+  color: white;
+}
+
+/* Guest selector */
+
+.party {
+  position: relative;
+}
+
+.party > div {
+  position: absolute;
+  top: 110%;
+  right: 0;
+  width: 240px;
+  background: white;
+  border-radius: 15px;
+  padding: 18px;
+  box-shadow: 0 8px 40px #132d3033;
+}
+
+.stepper {
+  margin-bottom: 15px;
+}
+
+.stepper b {
+  margin-right: auto;
+}
+
+.stepper button {
+  background: #ecf3ef;
+  padding: 7px;
+}
+
+/* Destinations */
+
+#destinations,
+#hotels {
+  margin: 54px 1.6%;
+  scroll-margin-top: 24px;
+}
+
+.heading,
+.between,
+footer {
+  justify-content: space-between;
+}
+
+.heading .plain {
+  color: var(--accent);
+}
+
+.cities {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.cities button {
+  height: clamp(165px, 15vw, 212px);
+  isolation: isolate;
+  border-radius: 19px;
+  justify-content: space-between;
+  align-items: end;
+  padding: 18px;
+  font-size: 21px;
+  letter-spacing: -0.7px;
+}
+
+.cities img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  transition: transform 0.35s;
+}
+
+.cities button::after {
+  background: linear-gradient(
+    transparent 30%,
+    #071f23bd
+  );
+}
+
+.cities button:hover img,
+.stay:hover .picture img {
+  transform: scale(1.045);
+}
+
+.cities svg {
+  margin-bottom: 5px;
+}
+
+/* Filters */
+
+.filters,
+.perks,
+.thumbs {
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+
+select,
+.perks span {
+  background: white;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  font-size: 14px;
+}
+
+select:hover {
+  border-color: #357b70;
 }
 
 /* Hotel cards */
 
-p {
-    margin: 8px 0;
-    color: #536a64;
+.cards {
+  display: grid;
+  gap: 22px;
+  grid-template-columns:
+    repeat(auto-fill, minmax(min(335px, 100%), 1fr));
 }
 
-[role="alert"] {
-    color: #aa361b;
+.stay,
+.empty,
+.skeleton {
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: white;
 }
 
-article,
-footer {
-    margin-top: 20px;
+.stay {
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.25s;
 }
 
-.hotel {
+.stay:hover {
+  box-shadow: 0 12px 35px #18373415;
+}
+
+.picture {
+  height: 222px;
+  color: white;
+}
+
+.picture img {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.35s;
+}
+
+.picture button,
+.dismiss {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: white;
+  border-radius: 50%;
+  padding: 10px;
+  color: var(--ink);
+}
+
+.picture button[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.picture small {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  color: white;
+  background: #09231ec9;
+  padding: 5px 9px;
+  border-radius: 8px;
+}
+
+.copy {
+  padding: 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.copy p {
+  margin-bottom: 20px;
+}
+
+.between {
+  flex-wrap: wrap;
+}
+
+.between:first-child {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.between b {
+  color: #8e4e0b;
+}
+
+.between:last-child {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+
+strong {
+  font-size: 21px;
+}
+
+/* Single hotel layout */
+
+@media (min-width: 760px) {
+  .stay:only-child {
+    grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: 23% 1fr auto;
+    grid-template-columns: 40% 1fr;
     align-items: center;
-    gap: 24px;
-}
+  }
 
-.cover {
-    height: 144px;
-    border-radius: 12px;
-}
-
-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-h3 {
-    font-size: 24px;
-    margin: 4px 0;
-    overflow-wrap: anywhere;
-}
-
-.price {
-    margin-top: 14px;
-    border-top: 1px solid #e1e7e1;
-    padding-top: 14px;
-    flex-wrap: wrap;
-}
-
-/* Tablet responsiveness */
-
-@media (max-width: 1050px) {
-    form {
-        grid-template-columns: repeat(3, 1fr);
-    }
-}
-
-/* Mobile responsiveness */
-
-@media (max-width: 700px) {
-    form {
-        grid-template-columns: repeat(2, 1fr);
-        margin: -35px 2% 32px;
-        padding: 14px;
-    }
-
-    form label:first-child,
-    form button {
-        grid-column: 1 / -1;
-    }
-
-    header {
-        padding: 28px 6% 92px;
-    }
-
-    h1 {
-        font-size: clamp(28px, 9.5vw, 44px);
-    }
-
-    .hotel {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
-
-    .cover {
-        height: 170px;
-    }
-
-    input {
-        padding: 0 5px;
-    }
-}
-/* Authentication Navigation */
-
-nav .explore {
-    margin-left: auto;
-}
-
-/* Account Dialog */
-
-.account {
-    color: #153c39;
-    width: min(430px, 92vw);
-    max-height: 85vh;
+  .stay:only-child .copy {
     padding: 28px;
-    border: 0;
-    border-radius: 20px;
-    overflow-wrap: anywhere;
+  }
+
+  .stay:only-child .picture {
+    height: 100%;
+    min-height: 240px;
+  }
 }
 
-.account::backdrop {
-    background: #0a2927aa;
-    backdrop-filter: blur(4px);
+/* Loading and empty states */
+
+.empty {
+  padding: 24px;
 }
+
+.skeleton {
+  height: 330px;
+  background: linear-gradient(
+    110deg,
+    #edf1ed 25%,
+    #ffffff 45%,
+    #edf1ed 60%
+  );
+  background-size: 220%;
+  animation: shine 1.2s infinite;
+}
+
+@keyframes shine {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+/* Footer */
+
+footer {
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+/* Hotel details and dialogs */
+
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+dialog {
+  width: min(440px, 94vw);
+  max-height: 90dvh;
+  padding: 28px;
+  border: 0;
+  border-radius: 22px;
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: #0a2426a8;
+  backdrop-filter: blur(5px);
+}
+
+.detail {
+  width: min(860px, 94vw);
+  padding: 0;
+}
+
+.wide {
+  height: clamp(200px, 32vh, 365px);
+}
+
+.inside {
+  padding: 30px;
+}
+
+.inside > h2 {
+  padding-right: 32px;
+}
+
+.thumbs {
+  margin-top: 0;
+}
+
+.thumbs button {
+  width: 78px;
+  height: 58px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.thumbs button[aria-pressed="true"] {
+  outline: 3px solid var(--accent);
+}
+
+.rate {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.rate > div:first-child {
+  margin-right: auto;
+}
+
+.rate small {
+  display: block;
+  color: var(--muted);
+}
+
+.inside h3 {
+  margin-top: 24px;
+}
+
+/* Authentication and bookings */
 
 .account h2 {
-    font-size: 30px;
-    padding-right: 32px;
+  font-size: 32px;
+  margin-right: 25px;
 }
 
-/* Login and Registration Forms */
+.account form,
+.account label {
+  display: grid;
+  gap: 8px;
+}
 
 .account form {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 14px;
-    margin: 20px 0 0;
-    padding: 0;
-    border: 0;
-    box-shadow: none;
+  margin-top: 18px;
+  gap: 14px;
 }
 
-.account input {
-    font-size: 16px;
-    padding: 0 12px;
+.account label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.account input,
+.account select,
+.desk input {
+  width: 100%;
+  border-radius: 10px;
+  background: white;
+  border: 1px solid var(--line);
+  padding: 11px;
+  font: 400 16px "DM Sans", sans-serif;
 }
 
 .account button {
-    width: 100%;
+  width: 100%;
 }
 
 .account .switch,
 .account .close {
-    background: transparent;
-    color: #126356;
-    padding: 0;
-}
-
-.account .switch:hover {
-    text-decoration: underline;
+  color: #12665f;
+  background: none;
+  padding: 6px;
 }
 
 .account .close {
-    position: absolute;
-    right: 14px;
-    top: 18px;
-    width: 42px;
-    font-size: 28px;
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 45px;
+  font-size: 25px;
 }
-
-/* Account Information */
 
 .account-row,
 .account [role="status"] {
-    background: #f3f7f4;
-    padding: 14px;
-    margin: 12px 0;
-    border-radius: 12px;
+  background: #eff5f2;
+  padding: 15px;
+  border-radius: 13px;
+  margin: 14px 0;
 }
 
-.account-row small {
-    text-transform: capitalize;
-    color: #126356;
+.account-row a,
+.account-row summary {
+  color: #12665f;
+  font-weight: 700;
 }
 
-/* Mobile Responsive */
+.account-row details,
+.account-row > button {
+  margin-top: 12px;
+}
 
-@media (max-width: 600px) {
+[role="alert"] {
+  color: #a12a17;
+}
 
-    nav .explore {
-        display: none;
-    }
+/* Laptop responsiveness */
 
-    nav button {
-        padding: 0 12px;
-    }
+@media (max-width: 1120px) {
+  .finder {
+    margin-inline: 2%;
+    padding: 15px;
+  }
 
-    .account {
-        padding: 22px;
-    }
+  .finder label,
+  .party summary {
+    padding: 0 8px;
+    column-gap: 5px;
+  }
 
+  .finder input,
+  .party span {
+    font-size: 14px;
+  }
+
+  .search {
+    padding-inline: 16px;
+  }
+
+  .cities button {
+    padding: 12px;
+    font-size: 18px;
+  }
+}
+
+/* Tablet responsiveness */
+
+@media (max-width: 950px) {
+  .finder {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .finder label:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .finder label {
+    border: 0;
+  }
+
+  .party > div {
+    left: 0;
+  }
+
+  .cities {
+    display: flex;
+    overflow: auto;
+    padding-bottom: 6px;
+  }
+
+  .cities button {
+    flex: 0 0 195px;
+  }
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 680px) {
+  nav {
+    min-height: 70px;
+    gap: 6px;
+  }
+
+  .brand {
+    font-size: 23px;
+  }
+
+  .brand svg {
+    width: 24px;
+    margin-right: 4px;
+  }
+
+  nav .explore,
+  nav .plain span {
+    display: none;
+  }
+
+  nav > button:last-child {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+
+  .hero {
+    height: 380px;
+    padding-bottom: 95px;
+    border-radius: 20px;
+    background-position: 65% center;
+  }
+
+  .intro p {
+    font-size: 14px;
+    max-width: 265px;
+  }
+
+  h1 {
+    font-size: clamp(40px, 11vw, 58px);
+  }
+
+  .scenes {
+    left: 6%;
+    bottom: 75px;
+  }
+
+  .scenes button {
+    padding: 5px;
+  }
+
+  .finder {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+    gap: 13px 6px;
+    padding: 15px;
+  }
+
+  .finder label,
+  .party summary {
+    padding: 0;
+    column-gap: 2px;
+  }
+
+  .finder input,
+  .party span {
+    grid-column: 1 / -1;
+    font-size: 14px;
+  }
+
+  .search {
+    padding: 10px;
+    height: 52px;
+    font-size: 15px;
+  }
+
+  #destinations,
+  #hotels {
+    margin: 36px 1%;
+  }
+
+  h2 {
+    font-size: 28px;
+  }
+
+  .heading .plain {
+    display: none;
+  }
+
+  .cities {
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .cities button {
+    flex-basis: 162px;
+  }
+
+  .inside,
+  .account {
+    padding: 20px;
+  }
+
+  .between button {
+    padding: 10px 12px;
+  }
+
+  .filters select {
+    width: calc(50% - 5px);
+    padding: 10px 6px;
+  }
+
+  .rate {
+    gap: 10px;
+  }
+
+  .rate > div:first-child {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* ========================================
+   PHASE 8 — CUSTOMER PROFILE
+======================================== */
+
+.account:has(.trips) {
+  width: min(890px, 95vw);
+
+  background: #f7f9f7;
+
+  padding: 26px;
+
+  max-height: 92dvh;
+}
+
+.account:has(.trips) > h2 {
+  margin-bottom: 18px;
+}
+
+.account:has(.trips)
+  > button:not(.close) {
+  margin: 18px auto 0;
+
+  background: transparent;
+
+  color: #93412e;
+
+  width: auto;
+}
+
+.trips button {
+  width: auto;
+
+  font-size: 14px;
+
+  padding: 10px 15px;
+}
+
+.traveller,
+.trip-tools,
+.ticket-head,
+.ticket-actions {
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+
+  flex-wrap: wrap;
+}
+
+/* ========================================
+   PROFILE BANNER
+======================================== */
+
+.traveller {
+  padding: 25px;
+
+  border-radius: 19px;
+
+  color: white;
+
+  gap: 18px;
+
+  background:
+    repeating-radial-gradient(
+      circle at 92% 160%,
+      transparent 0 15px,
+      #ffffff12 16px 17px,
+      transparent 18px 24px
+    ),
+    linear-gradient(
+      115deg,
+      #0b3535,
+      #197568
+    );
+}
+
+.traveller > span {
+  width: 62px;
+
+  height: 62px;
+
+  border-radius: 50%;
+
+  display: grid;
+
+  place-items: center;
+
+  background: #ffdab7;
+
+  color: #713719;
+
+  font-size: 23px;
+
+  font-weight: 800;
+}
+
+.traveller > div {
+  flex: 1;
+
+  min-width: 160px;
+
+  overflow-wrap: anywhere;
+
+  font-size: 14px;
+}
+
+.traveller h3 {
+  font-size: 25px;
+
+  margin: 1px 0;
+}
+
+.traveller small,
+.ticket-head small {
+  font-size: 11px;
+
+  font-weight: 800;
+
+  letter-spacing: 1.4px;
+}
+
+.traveller small {
+  color: #b5e8d8;
+}
+
+.traveller button {
+  background: white;
+
+  color: #124b48;
+}
+
+/* ========================================
+   BOOKING FILTERS
+======================================== */
+
+.trip-tools {
+  gap: 5px;
+
+  margin: 22px 0;
+}
+
+.trip-tools button {
+  background: transparent;
+
+  color: #4a6461;
+
+  padding: 9px 12px;
+
+  border-radius: 25px;
+
+  transition: background 0.2s;
+}
+
+.trip-tools button:hover {
+  background: #e3eee9;
+}
+
+.trip-tools [aria-pressed="true"] {
+  color: white;
+
+  background: #114b48;
+}
+
+.trip-tools [aria-pressed="true"]:hover {
+  background: #114b48;
+}
+
+.trips .trip-tools input {
+  width: 225px;
+
+  margin-left: auto;
+
+  font-size: 14px;
+}
+
+/* ========================================
+   RESERVATION CARDS
+======================================== */
+
+.ticket,
+.no-trips {
+  margin: 14px 0;
+
+  background: white;
+
+  border: 1px solid #dce5df;
+
+  border-radius: 18px;
+
+  padding: 22px;
+
+  box-shadow:
+    0 4px 14px #17393205;
+
+  transition:
+    box-shadow 0.25s ease;
+}
+
+.ticket:hover {
+  box-shadow:
+    0 8px 22px #17393212;
+}
+
+.no-trips {
+  text-align: center;
+}
+
+.no-trips button,
+.trips .older {
+  margin: 12px auto;
+}
+
+.ticket-head {
+  justify-content: space-between;
+}
+
+.ticket-head small {
+  color: #55716d;
+}
+
+.ticket-head h3 {
+  margin: 4px 0 0;
+
+  font-size: 22px;
+}
+
+.ticket-head p {
+  margin: 0;
+
+  font-size: 14px;
+}
+
+/* ========================================
+   BOOKING STATUS BADGES
+======================================== */
+
+.ticket-head span {
+  background: #dff4e8;
+
+  color: #1a6847;
+
+  font-weight: 700;
+
+  font-size: 13px;
+
+  text-transform: capitalize;
+
+  padding: 6px 13px;
+
+  border-radius: 30px;
+}
+
+.ticket-head .completed {
+  background: #e7edff;
+
+  color: #385092;
+}
+
+.ticket-head .cancelled {
+  background: #feeae4;
+
+  color: #a43e29;
+}
+
+/* ========================================
+   BOOKING INFORMATION
+======================================== */
+
+.ticket-info {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, 1fr);
+
+  gap: 14px;
+
+  margin: 18px 0;
+
+  padding: 17px 0;
+
+  border-block:
+    1px dashed #ccdbd7;
+
+  font-size: 15px;
+
+  font-weight: 700;
+
+  overflow-wrap: anywhere;
+}
+
+.ticket-info small {
+  display: block;
+
+  font-size: 13px;
+
+  font-weight: 500;
+
+  color: #546e6b;
+
+  margin-bottom: 4px;
+}
+
+/* ========================================
+   BOOKING ACTIONS
+======================================== */
+
+.ticket-actions button {
+  color: #114b48;
+
+  background: #eaf4ef;
+}
+
+.ticket-actions .cancel-stay {
+  background: transparent;
+
+  color: #a43524;
+
+  margin-left: auto;
+}
+
+.ticket-actions .cancel-stay:hover {
+  background: #fff0ec;
+}
+
+.ticket-review:not(:empty) {
+  margin-top: 12px;
+}
+
+.ticket-review summary {
+  color: #11584d;
+
+  font-weight: 700;
+}
+
+.ticket-review :is(
+  input,
+  textarea,
+  select
+) {
+  margin: 7px 0;
+
+  max-width: 100%;
+}
+
+/* ========================================
+   MOBILE RESPONSIVENESS
+======================================== */
+
+@media (max-width: 780px) {
+  .account:has(.trips) {
+    padding: 16px;
+  }
+
+  .trips .trip-tools input {
+    width: 100%;
+
+    margin-top: 8px;
+  }
+
+  .trip-tools {
+    display: grid;
+
+    grid-template-columns:
+      1fr 1fr;
+  }
+
+  .trip-tools input {
+    grid-column: 1 / -1;
+  }
+
+  .ticket-info {
+    grid-template-columns:
+      1fr 1fr;
+  }
+
+  .traveller,
+  .ticket {
+    padding: 16px;
+
+    gap: 12px;
+  }
+
+  .traveller > span {
+    width: 44px;
+
+    height: 44px;
+
+    font-size: 17px;
+  }
+
+  .traveller h3 {
+    font-size: 21px;
+  }
+
+  .ticket-actions button {
+    font-size: 13px;
+
+    padding: 9px;
+  }
+}
+
+/* ========================================
+   PRINTABLE BOOKING CONFIRMATION
+======================================== */
+
+@media print {
+  body:has(.print-stay) {
+    overflow: visible;
+
+    background: white;
+  }
+
+  body:has(.print-stay)
+    main > :not(:has(.print-stay)),
+
+  .account:has(.print-stay)
+    > :not(.trips),
+
+  .trips:has(.print-stay)
+    > :not(.traveller, .print-stay),
+
+  .trips:has(.print-stay)
+    :is(
+      button,
+      .ticket-review,
+      .traveller > span
+    ) {
+    display: none !important;
+  }
+
+  .account:has(.print-stay) {
+    position: static;
+
+    max-height: none;
+
+    width: 100%;
+
+    max-width: 100%;
+
+    background: white;
+
+    padding: 0;
+
+    overflow: visible;
+  }
+
+  .account:has(.print-stay)::backdrop {
+    background: none;
+
+    backdrop-filter: none;
+  }
+
+  .trips .traveller,
+  .trips .traveller small {
+    background: white;
+
+    color: #102f32;
+  }
+
+  .print-stay {
+    break-inside: avoid;
+
+    box-shadow: none;
+  }
 }

@@ -1,601 +1,1081 @@
 import { useRef, useState } from "react";
 
+import {
+  Compass,
+  LayoutDashboard,
+  Hotel,
+  Users,
+  ClipboardCheck,
+  CalendarDays,
+  BadgeCheck,
+  LogOut,
+  RefreshCw,
+  X,
+  Plus,
+  ArrowUpRight,
+  ChevronRight,
+  Search
+} from "lucide-react";
+
 import api from "../services/api";
 
 import Property, { HotelForm } from "./Property";
 
 import "./dashboard.css";
 
-export default function Dashboard({ user, onExit }) {
+// Indian date and currency formatting
 
+const india = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Kolkata"
+});
+
+const money = (paise) =>
+  "₹" + (Number(paise) / 100).toLocaleString("en-IN");
+
+const date = (day) =>
+  new Date(day + "T12:00:00Z").toLocaleDateString(
+    "en-IN",
+    {
+      day: "numeric",
+      month: "short",
+      timeZone: "Asia/Kolkata"
+    }
+  );
+
+// Check whether a booking is eligible for cash checkout
+
+const due = (booking, today) =>
+  booking.status === "confirmed" &&
+  booking.checkOut <= today &&
+  !booking.payment;
+
+// Load paginated records
+
+async function pages(url, field) {
+  const rows = new Map();
+
+  for (let page = 1; ; page++) {
+    const { data } = await api.get(url, {
+      params: { page }
+    });
+
+    const batch = data[field];
+
+    const before = rows.size;
+
+    for (const row of batch) {
+      rows.set(row.id, row);
+    }
+
+    const more =
+      data.pages != null
+        ? page < data.pages
+        : field === "bookings" &&
+          batch.length === 20;
+
+    if (!more || before === rows.size) {
+      return [...rows.values()];
+    }
+  }
+}
+
+// Load role-specific dashboard data
+
+async function load(admin) {
+  const jobs = {
+    Bookings: pages("/bookings", "bookings"),
+
+    ...(admin
+      ? {
+          Approvals: pages(
+            "/hotels/pending",
+            "hotels"
+          ),
+
+          Owners: api
+            .get("/admin/owner-applications")
+            .then(({ data }) => {
+              const rows =
+                data.applications ??
+                data.users ??
+                data.requests ??
+                data;
+
+              if (!Array.isArray(rows)) {
+                throw new Error(
+                  "Invalid application response"
+                );
+              }
+
+              return rows;
+            }),
+
+          Stats: api
+            .get("/admin/stats")
+            .then(({ data }) => data.stats ?? data)
+        }
+      : {
+          Hotels: pages("/hotels/mine", "hotels")
+        })
+  };
+
+  const results = await Promise.allSettled(
+    Object.values(jobs)
+  );
+
+  return Object.fromEntries(
+    Object.keys(jobs).map((key, index) => [
+      key,
+      results[index].value
+    ])
+  );
+}
+
+// Payment analytics chart
+
+function Collections({ bookings, today }) {
+  const [days, setDays] = useState(7);
+
+  const totals = {};
+
+  for (const booking of bookings) {
+    if (!booking.payment?.paidAt) {
+      continue;
+    }
+
+    const key = india.format(
+      new Date(booking.payment.paidAt)
+    );
+
+    totals[key] =
+      (totals[key] || 0) +
+      Number(
+        booking.payment.amount ??
+          booking.totalAmountPaise
+      );
+  }
+
+  const points = Array.from(
+    { length: days },
+    (_, index) => {
+      const day = new Date(
+        today + "T12:00:00Z"
+      );
+
+      day.setUTCDate(
+        day.getUTCDate() - days + index + 1
+      );
+
+      const key = india.format(day);
+
+      return [key, totals[key] || 0];
+    }
+  );
+
+  const peak = Math.max(
+    1,
+    ...points.map((point) => point[1])
+  );
+
+  const total = points.reduce(
+    (sum, point) => sum + point[1],
+    0
+  );
+
+  return (
+    <section className="box">
+      <div className="line">
+        <h3>Payments collected</h3>
+
+        <select
+          aria-label="Collection period"
+          value={days}
+          onChange={(e) =>
+            setDays(Number(e.target.value))
+          }
+        >
+          <option value="7">
+            Last 7 days
+          </option>
+
+          <option value="14">
+            Last 14 days
+          </option>
+        </select>
+      </div>
+
+      <strong>{money(total)}</strong>
+
+      <div className="plot">
+        {!total && (
+          <small>
+            No payments recorded in this period
+          </small>
+        )}
+
+        {points.map(([day, value]) => (
+          <div
+            key={day}
+            tabIndex={0}
+            aria-label={
+              date(day) + " " + money(value)
+            }
+          >
+            <i
+              style={{
+                height:
+                  (100 * value) / peak + "%"
+              }}
+            />
+
+            <span>
+              {days === 7
+                ? date(day)
+                : day.slice(-2)}
+            </span>
+
+            <b>
+              {date(day)} · {money(value)}
+            </b>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// Main dashboard component
+
+export default function Dashboard({
+  user,
+  onExit
+}) {
   const dialog = useRef(null);
 
   const admin = user.role === "admin";
 
-  // Role-based dashboard tabs
+  const today = india.format(new Date());
 
-  const tabs = admin
-    ? [
-        "Overview",
-        "Approvals",
-        "Owners",
-        "Bookings",
-      ]
-    : [
-        "Hotels",
-        "New hotel",
-        "Bookings",
-      ];
+  const [data, setData] = useState({});
 
-  // Backend API routes
+  const [tab, setTab] = useState("Overview");
 
-  const routes = {
-    Overview: "/admin/stats",
-    Approvals: "/hotels/pending",
-    Owners: "/admin/owner-applications",
-    Hotels: "/hotels/mine",
-    Bookings: "/bookings",
+  const [detail, setDetail] = useState(null);
+
+  const [busy, setBusy] = useState(false);
+
+  const [error, setError] = useState("");
+
+  const [notice, setNotice] = useState("");
+
+  const [query, setQuery] = useState("");
+
+  const [filter, setFilter] = useState("");
+
+  const [page, setPage] = useState(0);
+
+  // Role-based navigation
+
+  const tabs = [
+    ["Overview", LayoutDashboard],
+
+    ...(admin
+      ? [
+          ["Approvals", ClipboardCheck],
+          ["Owners", Users]
+        ]
+      : [
+          ["Hotels", Hotel],
+          ["New hotel", Plus]
+        ]),
+
+    ["Bookings", CalendarDays]
+  ];
+
+  const overview = tab === "Overview";
+
+  const booking =
+    tab === "Bookings" || overview;
+
+  const owner = tab === "Owners";
+
+  const bookings = data.Bookings;
+
+  const stats = data.Stats;
+
+  const active = (b) =>
+    b.status === "confirmed";
+
+  // Booking filters
+
+  const tests = {
+    Arrivals: (b) =>
+      active(b) && b.checkIn === today,
+
+    Departures: (b) =>
+      active(b) && b.checkOut === today,
+
+    "Cash due": (b) => due(b, today)
   };
 
-  const [screen, setScreen] = useState({});
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
+  const counts = (key) =>
+    bookings?.filter(tests[key]).length;
 
-  const { tab, page, data, id } = screen;
+  // Statistics cards
 
-  const today = new Date().toLocaleDateString(
-    "sv-SE",
-    {
-      timeZone: "Asia/Kolkata",
-    }
-  );
+  const cards = admin
+    ? [
+        ["Users", stats?.users, Users],
 
-  // Load dashboard data
+        ["Hotels", stats?.hotels, Hotel],
 
-  async function show(
-    next,
-    n = 1,
-    hotelId,
-    write
-  ) {
+        [
+          "Bookings",
+          stats?.bookings,
+          CalendarDays
+        ],
 
+        [
+          "Completed",
+          stats?.completed,
+          BadgeCheck
+        ]
+      ]
+    : [
+        [
+          "Hotels",
+          data.Hotels?.length,
+          Hotel
+        ],
+
+        [
+          "Bookings",
+          bookings?.length,
+          CalendarDays
+        ],
+
+        [
+          "Confirmed",
+          bookings?.filter(active).length,
+          ClipboardCheck
+        ],
+
+        [
+          "Completed",
+          bookings?.filter(
+            (b) => b.status === "completed"
+          ).length,
+          BadgeCheck
+        ]
+      ];
+
+  // Quick actions
+
+  const tasks = [
+    ...(admin
+      ? [
+          [
+            "Hotel approvals",
+            data.Approvals?.length,
+            "Approvals"
+          ],
+
+          [
+            "Owner applications",
+            data.Owners?.length,
+            "Owners"
+          ]
+        ]
+      : [
+          ["Arrivals", counts("Arrivals")],
+
+          [
+            "Departures",
+            counts("Departures")
+          ]
+        ]),
+
+    ["Cash due", counts("Cash due")]
+  ];
+
+  // Navigate between tabs
+
+  function go(next, mode = "") {
+    setNotice("");
+
+    setTab(next);
+
+    setFilter(mode);
+
+    setQuery("");
+
+    setPage(0);
+
+    setError("");
+
+    dialog.current.scrollTop = 0;
+  }
+
+  // Centralized request handling
+
+  async function run(work) {
     if (busy) return;
 
     setBusy(true);
-    setMessage("");
 
-    dialog.current.scrollTop = 0;
+    setNotice("");
 
-    let saved = false;
+    setError("");
 
     try {
-
-      // Logout
-
-      if (next === "Exit") {
-
-        await api.post("/auth/logout", {});
-
-        return onExit();
-      }
-
-      // Execute create, update or delete requests
-
-      if (write) {
-        await write();
-        saved = true;
-      }
-
-      let result = {};
-
-      // Load hotel management data
-
-      if (next === "Manage") {
-
-        const url = `/hotels/${hotelId}`;
-
-        const [hotel, rooms, extras] =
-          await Promise.all([
-
-            api.get(url),
-
-            api.get(url + "/rooms"),
-
-            api.get(url + "/extras"),
-
-          ]);
-
-        result = {
-          hotel: hotel.data.hotel,
-          rooms: rooms.data.rooms,
-          extras: extras.data,
-        };
-
-      } else if (routes[next]) {
-
-        const paged = [
-          "Hotels",
-          "Approvals",
-          "Bookings",
-        ].includes(next);
-
-        const res = await api.get(
-          routes[next],
-
-          paged
-            ? { params: { page: n } }
-            : {}
-        );
-
-        result = res.data;
-      }
-
-      setScreen((previous) => ({
-        tab: next,
-        page: n,
-        id: hotelId,
-        data: result,
-        rev: (previous.rev || 0) + 1,
-      }));
-
-      if (saved) {
-        setMessage("Changes saved.");
-      }
-
-    } catch (err) {
-
-      if (err.response?.status === 401) {
-        return onExit();
-      }
-
-      if (saved) {
-        setScreen({});
-      }
-
-      setMessage(
-        saved
-          ? "Saved. Reopen the tab to refresh."
-          : err.response?.data?.message ||
-            "Request failed. Refresh before retrying."
+      await work();
+    } catch (e) {
+      setError(
+        e.response?.data?.message ||
+          e.message ||
+          "Request failed"
       );
-
     } finally {
-
       setBusy(false);
-
     }
   }
 
-  // Save changes and refresh the dashboard
+  // Refresh dashboard information
+
+  async function refresh() {
+    setData(await load(admin));
+
+    setPage(0);
+  }
+
+  // Load selected hotel management data
+
+  async function manage(id) {
+    const url = "/hotels/" + id;
+
+    const [hotel, rooms, extras] =
+      await Promise.all([
+        api.get(url),
+
+        api.get(url + "/rooms"),
+
+        api.get(url + "/extras")
+      ]);
+
+    setDetail({
+      hotel: hotel.data.hotel,
+
+      rooms: rooms.data.rooms,
+
+      extras: extras.data,
+
+      rev: (detail?.rev || 0) + 1
+    });
+
+    go("Manage");
+  }
+
+  // Save changes and refresh relevant information
 
   function save(action, target = tab) {
+    return run(async () => {
+      await action();
 
-    show(
-      target,
-      target === tab ? page : 1,
-      id,
-      action
+      if (target === "Manage") {
+        try {
+          await manage(detail.hotel.id);
+        } catch {
+          go("Hotels");
+
+          setError(
+            "Saved. Reopen the hotel to refresh."
+          );
+        }
+      } else {
+        await refresh();
+
+        if (target !== tab) {
+          go(target);
+        }
+      }
+
+      setNotice("Changes saved.");
+    });
+  }
+
+  // Render individual records
+
+  function row(item) {
+    const person = item.user || item;
+
+    const id = owner
+      ? item.userId ?? person.id ?? item.id
+      : item.id;
+
+    const name = booking
+      ? item.room?.hotel?.name ||
+        "Booking #" + id
+      : owner
+        ? person.name || "User #" + id
+        : item.name;
+
+    const sub = booking
+      ? "#" +
+        id +
+        " · " +
+        (item.room?.name || "Room")
+      : owner
+        ? person.email
+        : [
+            item.address,
+            item.city,
+            item.state
+          ]
+            .filter(Boolean)
+            .join(", ");
+
+    // Admin decisions
+
+    function decide(status) {
+      const url = owner
+        ? "/admin/owner-applications/" + id
+        : "/hotels/" + id + "/status";
+
+      const confirmed = window.confirm(
+        "Mark " + name + " as " + status + "?"
+      );
+
+      if (confirmed) {
+        save(() => api.patch(url, { status }));
+      }
+    }
+
+    return (
+      <div className="entry" key={id}>
+        <div>
+          <b>{name}</b>
+
+          <small>{sub}</small>
+        </div>
+
+        {booking ? (
+          <>
+            <div>
+              {date(item.checkIn)}
+              {" – "}
+              {date(item.checkOut)}
+
+              <small>
+                {item.roomsBooked} room
+                {item.roomsBooked !== 1 && "s"}
+                {" · "}
+                {item.guests} guest
+                {item.guests !== 1 && "s"}
+              </small>
+            </div>
+
+            <div>
+              <b>
+                {money(item.totalAmountPaise)}
+              </b>
+
+              <small>
+                {item.payment?.paidAt
+                  ? "Paid"
+                  : item.status === "cancelled"
+                    ? "No charge"
+                    : item.payment
+                      ? "Pending"
+                      : "Unpaid"}
+              </small>
+            </div>
+
+            <span
+              className={"pill " + item.status}
+            >
+              {item.status}
+            </span>
+
+            {!overview && due(item, today) && (
+              <button
+                onClick={() => {
+                  const confirmed =
+                    window.confirm(
+                      "Confirm you received " +
+                        money(
+                          item.totalAmountPaise
+                        ) +
+                        " in cash for booking #" +
+                        id +
+                        " and complete checkout?"
+                    );
+
+                  if (confirmed) {
+                    save(() =>
+                      api.post(
+                        "/bookings/" +
+                          id +
+                          "/checkout",
+                        {
+                          method: "cash"
+                        }
+                      )
+                    );
+                  }
+                }}
+              >
+                Record cash
+              </button>
+            )}
+          </>
+        ) : admin ? (
+          <>
+            <button
+              className="danger"
+              onClick={() => decide("rejected")}
+            >
+              Reject
+            </button>
+
+            <button
+              onClick={() => decide("approved")}
+            >
+              Approve
+            </button>
+          </>
+        ) : (
+          <>
+            <span
+              className={"pill " + item.status}
+            >
+              {item.status}
+            </span>
+
+            {item.status === "approved" && (
+              <button
+                onClick={() =>
+                  run(() => manage(id))
+                }
+              >
+                Manage hotel
+              </button>
+            )}
+          </>
+        )}
+      </div>
     );
   }
 
-  // Admin approval and rejection
+  // Search and filter records
 
-  function decide(url, name, status) {
+  const list = booking
+    ? bookings
+    : data[tab];
 
-    if (
-      window.confirm(
-        `Set ${name} to ${status}?`
-      )
-    ) {
+  const rows = (list || []).filter((record) => {
+    const fields = [
+      record.id,
 
-      save(() =>
-        api.patch(url, { status })
-      );
+      record.name,
 
-    }
-  }
+      record.email,
 
-  const rows =
-    tab === "Owners"
-      ? data.applications ??
-        data.users ??
-        data.requests ??
-        data
-      : data?.bookings ?? data?.hotels;
+      record.city,
+
+      record.user?.name,
+
+      record.user?.email,
+
+      record.room?.name,
+
+      record.room?.hotel?.name,
+
+      record.checkIn,
+
+      record.checkOut
+    ];
+
+    const matchesSearch = fields
+      .join(" ")
+      .toLowerCase()
+      .includes(query.trim().toLowerCase());
+
+    const matchesFilter =
+      !filter ||
+      (tests[filter]
+        ? tests[filter](record)
+        : record.status === filter);
+
+    return matchesSearch && matchesFilter;
+  });
+
+  const missing = Object.keys(data).filter(
+    (key) => !data[key]
+  );
+
+  const editor =
+    tab === "Manage" || tab === "New hotel";
 
   return (
     <>
-
-      {/* Navigation */}
+      {/* Main website navigation */}
 
       <nav>
-
         <a className="brand" href="#">
+          <Compass />
+
           Stay<span>Trail</span>
         </a>
 
         <button
           onClick={() => {
-
             dialog.current.showModal();
 
-            show(tabs[0]);
+            go("Overview");
 
+            run(refresh);
           }}
         >
+          <LayoutDashboard size={18} />
 
           {admin ? "Admin" : "Owner"} dashboard
-
         </button>
-
       </nav>
 
-      {/* Dashboard */}
+      {/* Full-screen dashboard */}
 
       <dialog
         className="desk"
         ref={dialog}
         aria-label="Management dashboard"
-
         onCancel={(e) => {
-          if (busy) e.preventDefault();
+          if (busy) {
+            e.preventDefault();
+          }
         }}
-
-        onClose={() => setScreen({})}
+        onClose={() => setData({})}
       >
-
         <fieldset disabled={busy}>
+          {/* Sidebar */}
 
-          {/* Dashboard header */}
+          <aside>
+            <div className="brand">
+              <Compass />
 
-          <div className="bar">
-
-            <b>
-              {user.name} · {admin ? "Admin" : "Owner"}
-            </b>
-
-            <button
-              onClick={() => show("Exit")}
-            >
-              Sign out
-            </button>
-
-            <button
-              onClick={() => dialog.current.close()}
-            >
-              Close
-            </button>
-
-          </div>
-
-          {/* Navigation tabs */}
-
-          <div className="tabs">
-
-            {tabs.map((item) => (
-
-              <button
-                key={item}
-                aria-pressed={item === tab}
-                onClick={() => show(item)}
-              >
-                {item}
-              </button>
-
-            ))}
-
-          </div>
-
-          {/* Loading and error messages */}
-
-          <div role="status">
-
-            {busy ? "Working…" : message}
-
-          </div>
-
-          {/* Admin statistics */}
-
-          {tab === "Overview" && (
-
-            <div className="metrics">
-
-              {[
-                "users",
-                "hotels",
-                "bookings",
-                "completed",
-              ].map((key) => (
-
-                <div key={key}>
-
-                  {key}
-
-                  <h2>
-                    {(data.stats ?? data)[key] ?? "—"}
-                  </h2>
-
-                </div>
-
-              ))}
-
+              Stay<span>Trail</span>
             </div>
 
-          )}
+            <div className="menu">
+              {tabs.map(([name, Icon]) => (
+                <button
+                  key={name}
+                  aria-current={
+                    tab === name ||
+                    (tab === "Manage" &&
+                      name === "Hotels")
+                  }
+                  onClick={() => go(name)}
+                >
+                  <Icon />
 
-          {/* New Hotel */}
+                  {name}
+                </button>
+              ))}
+            </div>
 
-          {tab === "New hotel" && (
+            <div className="profile">
+              <b>{user.name}</b>
 
-            <HotelForm save={save} />
+              <button
+                onClick={() =>
+                  run(async () => {
+                    await api.post(
+                      "/auth/logout"
+                    );
 
-          )}
+                    dialog.current.close();
 
-          {/* Manage existing hotel */}
+                    onExit();
+                  })
+                }
+              >
+                <LogOut />
 
-          {tab === "Manage" && (
+                Sign out
+              </button>
+            </div>
+          </aside>
 
-            <Property
-              key={screen.rev}
-              {...data}
-              save={save}
-            />
+          {/* Dashboard content */}
 
-          )}
+          <div className="work">
+            <header className="line">
+              <div>
+                <small>
+                  {admin
+                    ? "ADMIN"
+                    : "HOTEL OWNER"}
+                  {" · "}
+                  {date(today)} IST
+                </small>
 
-          {/* Validate owner application response */}
+                <h2>
+                  {tab === "Manage"
+                    ? "Manage hotel"
+                    : tab}
+                </h2>
+              </div>
 
-          {tab === "Owners" &&
-            !Array.isArray(rows) && (
+              {!editor && (
+                <button
+                  className="light"
+                  aria-label="Refresh dashboard"
+                  onClick={() => run(refresh)}
+                >
+                  <RefreshCw />
+                </button>
+              )}
 
-              <p>Unexpected owner list format.</p>
+              <button
+                className="light"
+                aria-label="Close dashboard"
+                onClick={() =>
+                  dialog.current.close()
+                }
+              >
+                <X />
+              </button>
+            </header>
 
+            {/* Status messages */}
+
+            {busy && (
+              <p role="status">
+                Updating dashboard…
+              </p>
             )}
 
-          {/* Hotel, owner and booking records */}
+            {notice && !error && (
+              <p role="status">{notice}</p>
+            )}
 
-          {Array.isArray(rows) && (
+            {error && (
+              <p role="alert">{error}</p>
+            )}
 
-            <>
+            {!!missing.length && !editor && (
+              <p role="alert">
+                Could not load{" "}
+                {missing.join(", ")}.
+                Use refresh to retry.
+              </p>
+            )}
 
-              {!rows.length && (
-                <p>No records on this page.</p>
-              )}
+            {/* Overview section */}
 
-              {rows.map((row) => {
+            {overview && (
+              <>
+                <div className="metrics">
+                  {cards.map(
+                    ([title, value, Icon]) => (
+                      <div
+                        className="box"
+                        key={title}
+                      >
+                        <Icon />
 
-                // Booking management
+                        <small>{title}</small>
 
-                if (tab === "Bookings") {
-
-                  const amount = (
-                    Number(row.totalAmountPaise) / 100
-                  ).toLocaleString("en-IN");
-
-                  return (
-
-                    <div
-                      className="panel"
-                      key={row.id}
-                    >
-
-                      <b>
-                        #{row.id} ·{" "}
-                        {row.room?.hotel?.name} ·{" "}
-                        {row.room?.name}
-                      </b>
-
-                      <p>
-                        {row.checkIn} → {row.checkOut}
-                        {" "}· Rooms {row.roomsBooked}
-                        {" "}· Guests {row.guests}
-                      </p>
-
-                      <p>
-                        ₹{amount} · {row.status}
-
-                        {row.payment?.paidAt &&
-                          " · Paid"}
-                      </p>
-
-                      {/* Cash checkout */}
-
-                      {row.status === "confirmed" &&
-                        row.checkOut <= today &&
-                        !row.payment && (
-
-                          <button
-
-                            onClick={() => {
-
-                              const confirmed =
-                                window.confirm(
-                                  `Received ₹${amount} in cash for booking #${row.id}?`
-                                );
-
-                              if (confirmed) {
-
-                                save(() =>
-                                  api.post(
-                                    `/bookings/${row.id}/checkout`,
-                                    {
-                                      method: "cash",
-                                    }
-                                  )
-                                );
-
-                              }
-                            }}
-                          >
-
-                            Record cash payment
-
-                          </button>
-
-                        )}
-
-                    </div>
-
-                  );
-                }
-
-                // Hotel and owner management
-
-                const applicant = tab === "Owners";
-
-                const person = row.user ?? row;
-
-                const name = applicant
-                  ? person.email ||
-                    person.name ||
-                    `User #${row.userId ?? person.id}`
-                  : row.name;
-
-                const key = applicant
-                  ? row.userId ??
-                    row.user?.id ??
-                    row.id
-                  : row.id;
-
-                const url = applicant
-                  ? `/admin/owner-applications/${key}`
-                  : `/hotels/${key}/status`;
-
-                return (
-
-                  <div
-                    className="panel"
-                    key={key}
-                  >
-
-                    <b>{name}</b>
-
-                    <p>
-
-                      {applicant
-                        ? person.name
-                        : [
-                            row.city,
-                            row.state,
-                            row.status,
-                          ].join(" · ")}
-
-                    </p>
-
-                    {admin ? (
-
-                      <div className="bar">
-
-                        <button
-
-                          onClick={() =>
-                            decide(
-                              url,
-                              name,
-                              "approved"
-                            )
-                          }
-
-                        >
-                          Approve
-                        </button>
-
-                        <button
-                          className="danger"
-
-                          onClick={() =>
-                            decide(
-                              url,
-                              name,
-                              "rejected"
-                            )
-                          }
-
-                        >
-                          Reject
-                        </button>
-
+                        <strong>
+                          {value ?? "—"}
+                        </strong>
                       </div>
-
-                    ) : (
-
-                      row.status === "approved" && (
-
-                        <button
-
-                          onClick={() =>
-                            show(
-                              "Manage",
-                              1,
-                              row.id
-                            )
-                          }
-
-                        >
-                          Manage hotel
-                        </button>
-
-                      )
-
-                    )}
-
-                  </div>
-
-                );
-
-              })}
-
-              {/* Pagination */}
-
-              {tab !== "Owners" && (
-
-                <div className="bar">
-
-                  <button
-
-                    disabled={page <= 1}
-
-                    onClick={() =>
-                      show(tab, page - 1)
-                    }
-
-                  >
-
-                    Previous
-
-                  </button>
-
-                  Page {page}
-
-                  <button
-
-                    disabled={
-                      !rows.length ||
-                      page >= (data.pages ?? Infinity)
-                    }
-
-                    onClick={() =>
-                      show(tab, page + 1)
-                    }
-
-                  >
-
-                    Next
-
-                  </button>
-
+                    )
+                  )}
                 </div>
 
-              )}
+                <div className="split">
+                  {bookings ? (
+                    <Collections
+                      bookings={bookings}
+                      today={today}
+                    />
+                  ) : (
+                    <div className="box">
+                      Payment data unavailable
+                    </div>
+                  )}
 
-            </>
+                  <section className="box tasks">
+                    <h3>
+                      {admin
+                        ? "Review queue"
+                        : "Front desk today"}
+                    </h3>
 
-          )}
+                    {tasks.map(
+                      ([name, count, target]) => (
+                        <button
+                          key={name}
+                          onClick={() =>
+                            go(
+                              target || "Bookings",
+                              target ? "" : name
+                            )
+                          }
+                        >
+                          {name}
 
+                          <b>{count ?? "—"}</b>
+
+                          <ChevronRight />
+                        </button>
+                      )
+                    )}
+                  </section>
+                </div>
+              </>
+            )}
+
+            {/* Hotel and room management */}
+
+            {editor ? (
+              <section className="box edit">
+                <button
+                  className="light"
+                  onClick={() => go("Hotels")}
+                >
+                  ← My hotels
+                </button>
+
+                {tab === "Manage" ? (
+                  <Property
+                    key={detail.rev}
+                    {...detail}
+                    save={save}
+                  />
+                ) : (
+                  <HotelForm save={save} />
+                )}
+              </section>
+            ) : (
+              <section className="box records">
+                <div className="line">
+                  {overview ? (
+                    <>
+                      <h3>Recent bookings</h3>
+
+                      <button
+                        className="light"
+                        onClick={() =>
+                          go("Bookings")
+                        }
+                      >
+                        View all
+                        <ArrowUpRight />
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <label>
+                        <Search />
+
+                        <input
+                          placeholder="Search records"
+                          aria-label="Search records"
+                          value={query}
+                          onChange={(e) => {
+                            setQuery(
+                              e.target.value
+                            );
+
+                            setPage(0);
+                          }}
+                        />
+                      </label>
+
+                      {booking && (
+                        <select
+                          aria-label="Filter bookings"
+                          value={filter}
+                          onChange={(e) => {
+                            setFilter(
+                              e.target.value
+                            );
+
+                            setPage(0);
+                          }}
+                        >
+                          <option value="">
+                            All bookings
+                          </option>
+
+                          {[
+                            "confirmed",
+                            "completed",
+                            "cancelled",
+                            ...Object.keys(tests)
+                          ].map((status) => (
+                            <option
+                              key={status}
+                              value={status}
+                            >
+                              {status}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </>
+                  )}
+                </div>
+
+                {list && !rows.length && (
+                  <p>No matching records.</p>
+                )}
+
+                {rows
+                  .slice(
+                    page * 8,
+                    page * 8 +
+                      (overview ? 4 : 8)
+                  )
+                  .map(row)}
+
+                {/* Pagination */}
+
+                {!overview && rows.length > 8 && (
+                  <div className="line">
+                    <button
+                      disabled={!page}
+                      onClick={() =>
+                        setPage(page - 1)
+                      }
+                    >
+                      Previous
+                    </button>
+
+                    {page + 1}
+                    {" / "}
+                    {Math.ceil(rows.length / 8)}
+
+                    <button
+                      disabled={
+                        (page + 1) * 8 >=
+                        rows.length
+                      }
+                      onClick={() =>
+                        setPage(page + 1)
+                      }
+                    >
+                      Next
+                    </button>
+                  </div>
+                )}
+              </section>
+            )}
+          </div>
         </fieldset>
-
       </dialog>
-
     </>
   );
 }

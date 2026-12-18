@@ -1,178 +1,845 @@
-/* Main dashboard */
+/* ========================================
+   STAYTRAIL MANAGEMENT DASHBOARD
+======================================== */
 
 .desk {
-    width: min(960px, 95vw);
-    max-height: 90vh;
-    border: 0;
-    border-radius: 22px;
-    background: #f6f8f5;
-    color: #153c39;
-    padding: clamp(14px, 3vw, 34px);
-    overflow-wrap: anywhere;
+  --green: #105851;
+  --line: #e0e8e5;
+  --muted: #617674;
+
+  inset: 0;
+
+  width: 100%;
+  max-width: none;
+
+  height: 100dvh;
+  max-height: none;
+
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+  border-radius: 0;
+
+  background: #f5f7f5;
+  color: #132f30;
+
+  font-size: 15px;
 }
 
-.desk::backdrop {
-    background: #092820aa;
-    backdrop-filter: blur(4px);
+.desk * {
+  box-sizing: border-box;
 }
 
 .desk fieldset {
-    border: 0;
-    padding: 0;
-    margin: 0;
-    min-width: 0;
-}
+  margin: 0;
+  padding: 0;
+  border: 0;
 
-/* Dashboard navigation */
+  min-width: 0;
+  min-height: 100%;
 
-.desk .bar,
-.desk .tabs {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-}
+  display: grid;
 
-.desk .bar b {
-    margin-right: auto;
-}
-
-.desk .tabs {
-    margin: 22px 0 14px;
+  grid-template-columns:
+    232px minmax(0, 1fr);
 }
 
 .desk button {
-    height: auto;
-    min-height: 40px;
-    padding: 8px 14px;
+  background: var(--green);
+  padding: 11px 15px;
+  border-radius: 11px;
+  font-size: 14px;
 }
 
-.desk .tabs button[aria-pressed="false"] {
-    color: #164b42;
-    background: #dfece6;
+.desk svg {
+  width: 18px;
+  height: 18px;
 }
 
-.desk .danger {
-    color: #942d1c;
-    background: #ffe9e1;
+/* ========================================
+   SIDEBAR
+======================================== */
+
+.desk aside {
+  background:
+    radial-gradient(
+      ellipse at 0 90%,
+      #15534e,
+      transparent 54%
+    ),
+    #0b3535;
+
+  color: white;
+
+  position: sticky;
+  top: 0;
+
+  height: 100dvh;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 32px 18px;
+
+  overflow: auto;
 }
 
-/* Dashboard cards */
-
-.desk .panel,
-.desk details,
-.desk .metrics > div {
-    background: white;
-    border: 1px solid #dae5de;
-    border-radius: 14px;
-    padding: 16px;
-    margin: 12px 0;
+.desk .brand {
+  margin: 0 10px 48px;
 }
 
-.desk summary {
-    cursor: pointer;
-    font-weight: 650;
+.desk .brand span,
+.desk .brand svg {
+  color: #ffb58b;
+}
+
+.desk .brand svg {
+  width: 29px;
+  height: 29px;
+}
+
+.desk .menu {
+  display: grid;
+  gap: 7px;
+}
+
+.desk aside button {
+  justify-content: flex-start;
+
+  background: none;
+  color: #cae3dd;
+
+  padding: 14px 16px;
+
+  gap: 13px;
+  font-weight: 600;
+
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.desk aside button:hover {
+  background: #ffffff13;
+}
+
+.desk aside [aria-current="true"] {
+  background: #d9f1e7;
+  color: #103f3a;
+}
+
+.desk .profile {
+  margin-top: auto;
+
+  border-top: 1px solid #ffffff35;
+
+  padding: 18px 8px 0;
+
+  overflow-wrap: anywhere;
+}
+
+.desk .profile button {
+  padding: 12px 0;
+}
+
+/* ========================================
+   MAIN CONTENT
+======================================== */
+
+.desk .work {
+  width: 100%;
+  max-width: 1430px;
+
+  margin: auto;
+  margin-top: 0;
+
+  padding: 34px 4%;
+}
+
+.desk .line,
+.desk .entry,
+.desk .bar,
+.desk .records label {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.desk .line > :first-child,
+.desk .entry > :first-child {
+  margin-right: auto;
+}
+
+.desk header {
+  margin-bottom: 26px;
+}
+
+.desk small {
+  display: block;
+
+  color: var(--muted);
+
+  font-size: 13px;
+
+  margin: 3px 0;
+}
+
+.desk header small {
+  font-size: 11px;
+
+  letter-spacing: 1.65px;
+  font-weight: 800;
+
+  color: var(--green);
+
+  text-transform: uppercase;
+}
+
+.desk h2 {
+  font-size: 42px;
+  margin: 5px 0;
 }
 
 .desk h3 {
-    margin-top: 22px;
+  font-size: 18px;
+  letter-spacing: -0.5px;
+  margin: 0;
 }
 
-/* Statistics and forms */
+.desk .light {
+  color: var(--green);
+  background: #eaf3ee;
+}
+
+.desk header .light {
+  background: white;
+
+  border: 1px solid var(--line);
+
+  padding: 13px;
+}
+
+/* ========================================
+   PREMIUM STATISTICS CARDS
+======================================== */
+
+.desk .box {
+  background: white;
+
+  border: 1px solid var(--line);
+  border-radius: 19px;
+
+  padding: 23px;
+
+  min-width: 0;
+
+  box-shadow:
+    0 3px 9px #193b3605;
+}
 
 .desk .metrics,
-.desk form {
-    display: grid;
-    grid-template-columns:
-        repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+.desk .split {
+  display: grid;
 
-    gap: 14px;
-    align-items: end;
+  gap: 18px;
+
+  margin-bottom: 18px;
 }
 
-.desk label,
 .desk .metrics {
-    text-transform: capitalize;
+  grid-template-columns:
+    repeat(4, 1fr);
 }
 
-.desk form {
+.desk .metrics .box {
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.desk .metrics .box:hover {
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 10px 26px #143f3710;
+}
+
+.desk .metrics svg {
+  float: right;
+
+  padding: 10px;
+
+  box-sizing: content-box;
+
+  border-radius: 13px;
+
+  background: #e1f1ec;
+  color: var(--green);
+}
+
+.desk .metrics .box:first-child {
+  background:
+    repeating-radial-gradient(
+      circle at 110% 155%,
+      transparent 0 11px,
+      #ffffff15 12px 13px,
+      transparent 14px 19px
+    ),
+    linear-gradient(
+      115deg,
+      #0b3738,
+      #197669
+    );
+
+  color: white;
+
+  border-color: transparent;
+}
+
+.desk .metrics .box:first-child small {
+  color: #d3efe6;
+}
+
+.desk .metrics .box:first-child svg {
+  background: #ffffff1c;
+  color: #ceefe0;
+}
+
+.desk .metrics .box:nth-child(3) svg {
+  background: #fff0dc;
+  color: #b85822;
+}
+
+.desk .metrics .box:last-child svg {
+  background: #eceafd;
+  color: #635394;
+}
+
+.desk strong {
+  font-size: 30px;
+
+  letter-spacing: -1px;
+
+  display: block;
+
+  line-height: 1.25;
+
+  margin-top: 8px;
+
+  font-variant-numeric: tabular-nums;
+
+  overflow-wrap: anywhere;
+}
+
+.desk .metrics strong {
+  font-size: 36px;
+}
+
+.desk .split {
+  grid-template-columns: 1.7fr 1fr;
+}
+
+/* ========================================
+   INPUTS AND FILTERS
+======================================== */
+
+.desk select,
+.desk input,
+.desk textarea {
+  font: inherit;
+  font-size: 14px;
+
+  padding: 10px 12px;
+
+  border-radius: 10px;
+
+  border: 1px solid var(--line);
+
+  max-width: 100%;
+
+  background: white;
+}
+
+.desk select:focus,
+.desk input:focus,
+.desk textarea:focus {
+  outline: 2px solid #8cc8b9;
+  outline-offset: 2px;
+}
+
+/* ========================================
+   PAYMENT ANALYTICS
+======================================== */
+
+.desk .plot {
+  height: 124px;
+
+  display: flex;
+
+  position: relative;
+
+  margin: 20px 0 26px;
+
+  background:
+    repeating-linear-gradient(
+      to top,
+      #e4ece9 0 1px,
+      transparent 1px 25%
+    );
+}
+
+.desk .plot div {
+  flex: 1;
+
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+
+  min-width: 0;
+}
+
+.desk .plot i {
+  width: 60%;
+  max-width: 42px;
+
+  min-height: 2px;
+
+  border-radius: 7px 7px 0 0;
+
+  background: #68b6a4;
+
+  transition:
+    height 0.35s ease,
+    background 0.2s ease;
+}
+
+.desk .plot div:last-child i,
+.desk .plot div:hover i {
+  background: #cc592b;
+}
+
+.desk .plot span {
+  position: absolute;
+
+  top: 104%;
+
+  font-size: 12px;
+
+  color: var(--muted);
+}
+
+.desk .plot b {
+  display: none;
+
+  position: absolute;
+
+  top: -14px;
+  right: 0;
+
+  background: #103c39;
+  color: white;
+
+  padding: 6px 10px;
+
+  border-radius: 8px;
+
+  font-size: 12px;
+}
+
+.desk .plot div:is(:hover, :focus) b {
+  display: block;
+}
+
+.desk .plot small {
+  position: absolute;
+
+  top: 35%;
+
+  width: 100%;
+
+  text-align: center;
+
+  pointer-events: none;
+}
+
+/* ========================================
+   QUICK ACTIONS
+======================================== */
+
+.desk .tasks {
+  display: flex;
+  flex-direction: column;
+
+  gap: 11px;
+}
+
+.desk .tasks h3 {
+  margin-bottom: 7px;
+}
+
+.desk .tasks button {
+  text-align: left;
+
+  flex: 1;
+
+  background: #f2f7f4;
+  color: #204941;
+
+  min-height: 52px;
+}
+
+.desk .tasks button:hover {
+  filter: none;
+  background: #e4f2eb;
+}
+
+.desk .tasks b {
+  margin-left: auto;
+  font-size: 18px;
+}
+
+.desk .tasks button:last-child {
+  background: #fff1e9;
+  color: #a3461d;
+}
+
+/* ========================================
+   BOOKINGS AND RECORDS
+======================================== */
+
+.desk .records label {
+  flex: 1;
+  min-width: 0;
+
+  flex-wrap: nowrap;
+}
+
+.desk .records input {
+  border: 0;
+  min-width: 0;
+
+  padding-left: 0;
+}
+
+.desk .records .line {
+  padding-bottom: 16px;
+}
+
+.desk .entry {
+  padding: 16px 0;
+
+  border-top: 1px solid var(--line);
+
+  font-size: 14px;
+
+  gap: 18px;
+}
+
+.desk .entry > div {
+  flex: 1;
+
+  overflow-wrap: anywhere;
+
+  min-width: 95px;
+}
+
+.desk .entry > div:first-child {
+  flex: 1.6;
+}
+
+.desk .entry:last-child {
+  padding-bottom: 0;
+}
+
+/* ========================================
+   STATUS BADGES
+======================================== */
+
+.desk .pill {
+  padding: 6px 11px;
+
+  background: #fff1d9;
+  color: #8e5119;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  border-radius: 25px;
+
+  text-transform: capitalize;
+}
+
+.desk .approved,
+.desk .completed {
+  background: #e0f4e8;
+  color: #1b6b49;
+}
+
+.desk .confirmed {
+  background: #e6edff;
+  color: #374e97;
+}
+
+.desk .danger,
+.desk .rejected,
+.desk .cancelled {
+  background: #ffebe8;
+  color: #a43221;
+}
+
+/* ========================================
+   HOTEL AND ROOM FORMS
+======================================== */
+
+.desk .edit h2 {
+  font-size: 30px;
+
+  margin: 18px 0;
+}
+
+.desk .edit details {
+  border-top: 1px solid var(--line);
+
+  margin-top: 16px;
+
+  padding: 16px 0;
+}
+
+.desk .edit summary {
+  color: var(--green);
+
+  font-weight: bold;
+}
+
+.desk .edit form {
+  display: grid;
+
+  gap: 14px;
+
+  margin: 16px 0;
+
+  max-width: 720px;
+}
+
+.desk .edit label {
+  font-weight: 600;
+
+  display: grid;
+
+  gap: 6px;
+}
+
+.desk .edit input:not([type="checkbox"]),
+.desk textarea {
+  width: 100%;
+}
+
+.desk .edit input[type="checkbox"] {
+  width: auto;
+  justify-self: start;
+}
+
+.desk .edit img {
+  width: 112px;
+
+  height: 80px;
+
+  object-fit: cover;
+
+  border-radius: 10px;
+}
+
+.desk .edit .bar {
+  margin: 12px 0;
+}
+
+/* ========================================
+   FEEDBACK MESSAGES
+======================================== */
+
+.desk [role="status"] {
+  padding: 10px 14px;
+
+  background: #def4e8;
+
+  border-radius: 12px;
+
+  color: #155643;
+}
+
+.desk [role="alert"] {
+  padding: 14px;
+
+  background: #ffebe8;
+
+  border-radius: 12px;
+}
+
+/* ========================================
+   TABLET RESPONSIVENESS
+======================================== */
+
+@media (max-width: 1100px) {
+  .desk fieldset {
+    grid-template-columns: minmax(0, 1fr);
+
+    grid-template-rows: auto 1fr;
+  }
+
+  .desk aside {
+    height: auto;
+
     position: static;
-    margin: 14px 0;
-    box-shadow: none;
-    border: 0;
-    background: transparent;
+
+    padding: 14px 4%;
+
+    gap: 10px;
+
+    display: grid;
+
+    grid-template-columns: 1fr auto;
+  }
+
+  .desk .brand {
+    margin: 0;
+  }
+
+  .desk .menu {
+    display: flex;
+
+    grid-column: 1 / -1;
+
+    grid-row: 2;
+
+    overflow: auto;
+  }
+
+  .desk .profile {
+    margin: 0;
+
     padding: 0;
 
-    grid-template-columns:
-        repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+    border: 0;
+  }
+
+  .desk .profile b {
+    display: none;
+  }
+
+  .desk aside button {
+    white-space: nowrap;
+
+    padding: 10px;
+  }
 }
 
-.desk form > * {
-    grid-column: auto;
-    min-width: 0;
-}
+/* ========================================
+   MOBILE RESPONSIVENESS
+======================================== */
 
-/* Input fields */
+@media (max-width: 760px) {
+  .desk .menu {
+    display: grid;
 
-.desk input,
-.desk select {
-    width: 100%;
-    height: 44px;
-    margin-top: 6px;
+    grid-template-columns: repeat(4, 1fr);
+
+    gap: 4px;
+  }
+
+  .desk .menu button {
+    flex-direction: column;
+
+    gap: 4px;
+
+    font-size: 12px;
+
+    padding: 9px 0;
+  }
+
+  .desk .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .desk .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .desk .metrics,
+  .desk .split {
+    gap: 10px;
+
+    margin-bottom: 10px;
+  }
+
+  .desk .box {
+    padding: 16px;
+  }
+
+  .desk .metrics svg {
+    width: 15px;
+
+    height: 15px;
+
+    padding: 6px;
+  }
+
+  .desk .metrics strong {
+    font-size: 27px;
+  }
+
+  .desk .entry {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 10px;
+  }
+
+  .desk .entry > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .desk .pill {
+    justify-self: start;
+  }
+
+  .desk .work {
+    padding: 18px 3%;
+  }
+
+  .desk h2 {
+    font-size: 30px;
+  }
+
+  .desk .line {
+    gap: 6px;
+  }
+
+  .desk .line h3 {
     font-size: 16px;
-}
+  }
 
-.desk select {
-    border: 1px solid #d6dfd9;
-    border-radius: 10px;
-    padding: 0 10px;
-}
+  .desk header .light,
+  .desk select {
+    padding: 8px;
+  }
 
-/* Hotel photos */
+  .desk .plot span {
+    font-size: 10px;
+  }
 
-.desk img {
-    width: 136px;
-    height: 96px;
-    display: block;
-    border-radius: 10px;
-    margin-bottom: 6px;
-}
+  .desk .records label {
+    flex-basis: 100%;
+  }
 
-/* Status messages */
+  .desk .records input {
+    width: 100%;
+  }
 
-.desk [role="status"]:not(:empty) {
-    background: #fff0d8;
-    border-radius: 10px;
-    padding: 12px;
-    margin: 10px 0;
-}
-
-/* Mobile responsiveness */
-
-@media (max-width: 600px) {
-
-    .desk .metrics,
-    .desk .tabs {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-    }
-
-    .desk .metrics > div {
-        margin: 0;
-        padding: 12px;
-    }
-
-    .desk .bar > b {
-        flex-basis: 100%;
-    }
-
-    .desk h2 {
-        font-size: 28px;
-    }
-
-    nav button {
-        height: auto;
-        min-height: 44px;
-    }
+  .desk .entry button {
+    padding: 10px 6px;
+  }
 }

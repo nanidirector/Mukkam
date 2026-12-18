@@ -25,6 +25,7 @@ app.use(cors({
 
 // Body parsing middleware
 app.use(express.json({ limit: "100kb" }));
+require("./config/apiPolicy").install(app);
 app.use(express.urlencoded({ extended: true }));
 
 // Cookie parser

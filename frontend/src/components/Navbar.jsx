@@ -1,58 +1,54 @@
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { Compass, Heart, UserRound } from "lucide-react";
 import api from "../services/api";
+
+
+
 import { BookingHistory } from "./Bookings";
 import Dashboard from "./Dashboard";
-// Role-based menus
 
-const menus = {
-  customer: {
-    title: "My bookings",
-    path: "/bookings",
-    key: "bookings",
-  },
-
-  owner: {
-    title: "My hotels",
-    path: "/hotels/mine",
-    key: "hotels",
-  },
-
-  admin: {
-    title: "Pending hotels",
-    path: "/hotels/pending",
-    key: "hotels",
-  },
+const titles = {
+  login: "Sign in",
+  register: "Create account",
+  forgot: "Send reset code",
+  reset: "Reset password",
 };
 
-export default function Navbar() {
+export default function Navbar({onSaved}) {
+
   const dialog = useRef(null);
 
   const [user, setUser] = useState(null);
-  const [register, setRegister] = useState(false);
   const [busy, setBusy] = useState(true);
   const [message, setMessage] = useState("");
-  const [items, setItems] = useState([]);
+  const [items, setItems] = useState(null);
+  const [mode, setMode] = useState("login");
+  const [email, setEmail] = useState("");
 
-  const menu = menus[user?.role];
-
-  // Check whether the user is already logged in
+  // Restore session
 
   useEffect(() => {
+
     const controller = new AbortController();
+
     const { signal } = controller;
 
-    api
-      .get("/auth/me", { signal })
+    api.get("/auth/me", { signal })
+
       .then((res) => {
         if (!signal.aborted) {
           setUser(res.data.user);
         }
       })
+
       .catch(() => {
-        if (!signal.aborted) {
-          setUser(null);
-        }
+        // Guest session
       })
+
       .finally(() => {
         if (!signal.aborted) {
           setBusy(false);
@@ -60,281 +56,406 @@ export default function Navbar() {
       });
 
     return () => controller.abort();
+
   }, []);
 
-  // Clear account information
+  // Change form
+
+  function change(next, note = "") {
+    setMode(next);
+    setMessage(note);
+  }
+
+  // Clear user session
 
   function clearSession() {
     setUser(null);
-    setItems([]);
-    setRegister(false);
+    setItems(null);
+    setEmail("");
+    change("login");
   }
 
-  // Open login or account dashboard
+  // Common request handler
 
-  async function openAccount() {
-    setMessage("");
-    setRegister(false);
-    setItems([]);
+  async function run(action) {
 
-    dialog.current.showModal();
-
-    if (!menu) return;
+    if (busy) return;
 
     setBusy(true);
+    setMessage("");
 
     try {
-      const { data } = await api.get(menu.path);
 
-      if (!Array.isArray(data[menu.key])) {
-        throw new Error();
-      }
+      await action();
 
-      setItems(data[menu.key]);
     } catch (err) {
-      if (err.response?.status === 401) {
-        clearSession();
 
-        setMessage("Session expired. Sign in again.");
-      } else {
-        setMessage(
-          err.response?.data?.message ||
-            "Could not load your account."
-        );
+      if (
+        user &&
+        err.response?.status === 401
+      ) {
+        clearSession();
       }
+
+      setMessage(
+        err.response?.data?.message ||
+          "Request failed. Please try again."
+      );
+
     } finally {
+
       setBusy(false);
     }
   }
 
-  // Register and Login
+  // Open account
 
-  async function submit(e) {
+  function open() {
+
+    change("login");
+    setItems(null);
+
+    dialog.current.showModal();
+
+    if (user) {
+
+      run(async () => {
+
+        const { data } = await api.get(
+          "/bookings"
+        );
+
+        if (!Array.isArray(data.bookings)) {
+          throw new Error();
+        }
+
+        setItems(data.bookings);
+      });
+
+    }
+  }
+
+  // Handle authentication forms
+
+  function submit(e) {
+
     e.preventDefault();
 
-    const form = e.currentTarget;
-
     const body = Object.fromEntries(
-      new FormData(form)
+      new FormData(e.currentTarget)
     );
 
     body.email = body.email.trim();
 
-    setMessage("");
-    setBusy(true);
+    setEmail(body.email);
 
-    try {
-      if (register) {
-        body.name = body.name.trim();
+    run(async () => {
 
-        await api.post("/auth/register", body);
+      // Forgot password
 
-        form.reset();
+      if (mode === "forgot") {
 
-        setRegister(false);
-
-        setMessage(
-          "Account created. Sign in with your new password."
+        const { data } = await api.post(
+          "/recovery/forgot",
+          body
         );
-      } else {
-        await api.post("/auth/login", body);
 
-        const { data } = await api.get("/auth/me");
+        return change(
+          "reset",
+          data.message
+        );
+      }
 
-        if (!data.user) {
-          throw new Error();
+      // Reset password
+
+      if (mode === "reset") {
+
+        if (body.password !== body.confirm) {
+
+          return setMessage(
+            "Passwords do not match."
+          );
         }
 
-        setUser(data.user);
+        await api.post("/recovery/reset", {
 
-        form.reset();
+          email: body.email,
+          code: body.code.trim(),
+          password: body.password,
 
-        dialog.current.close();
+        });
+
+        return change(
+          "login",
+          "Password updated. Sign in again."
+        );
       }
-    } catch (err) {
-      setMessage(
-        err.response?.data?.message ||
-          "Request failed. Check your connection and try again."
+
+      // Registration
+
+      if (mode === "register") {
+
+        await api.post("/auth/register", {
+          ...body,
+          name: body.name.trim(),
+        });
+
+        return change(
+          "login",
+          "Account created. Please sign in."
+        );
+      }
+
+      // Login
+
+      await api.post("/auth/login", body);
+
+      const { data } = await api.get(
+        "/auth/me"
       );
-    } finally {
-      setBusy(false);
-    }
-  }
 
-  // Logout
-
-  async function logout() {
-    setBusy(true);
-
-    try {
-      await api.post("/auth/logout", {});
-    } catch (err) {
-      if (err.response?.status !== 401) {
-        setMessage("Sign out failed. Please try again.");
-        return;
+      if (!data.user) {
+        throw new Error();
       }
-    } finally {
-      setBusy(false);
-    }
 
-    clearSession();
+      dialog.current.close();
 
-    dialog.current.close();
+      setUser(data.user);
+
+    });
   }
-if (
-  user?.role === "owner" ||
-  user?.role === "admin"
-) {
 
-  return (
-    <Dashboard
-      user={user}
-      onExit={clearSession}
-    />
-  );
+  // Apply to become a hotel owner
 
-}
+  function apply() {
+
+    const confirmed = window.confirm(
+      "Apply to convert this account to a hotel owner account?"
+    );
+
+    if (!confirmed) return;
+
+    run(async () => {
+
+      await api.post(
+        "/owner-applications",
+        {}
+      );
+
+      setMessage(
+        "Application sent. Sign in again after admin approval."
+      );
+    });
+  }
+
+  // Owner and admin dashboards
+
+  if (
+    user?.role === "owner" ||
+    user?.role === "admin"
+  ) {
+
+    return (
+      <Dashboard
+        user={user}
+        onExit={clearSession}
+      />
+    );
+  }
+
   return (
     <>
-      {/* Navigation Bar */}
 
       <nav>
-        <a className="brand" href="#">
-          Stay<span>Trail</span>
-        </a>
+  <a className="brand" href="#">
+    <Compass size={31} />
+    Stay<span>Trail</span>
+  </a>
 
-        <a className="explore" href="#hotels">
-          Explore hotels ↓
-        </a>
+  <a className="explore" href="#destinations">
+    Destinations
+  </a>
 
-        <button
-          onClick={openAccount}
-          disabled={busy}
-        >
-          {busy
-            ? "Loading…"
-            : menu?.title || (user ? "Account" : "Sign in")}
-        </button>
-      </nav>
+  <a className="explore" href="#hotels">
+    Hotels
+  </a>
 
-      {/* Account Popup */}
+  <button
+    className="plain"
+    onClick={onSaved}
+    aria-label="Saved stays"
+  >
+    <Heart size={19} />
+    <span>Saved</span>
+  </button>
+
+  <button disabled={busy} onClick={open}>
+    <UserRound size={18} />
+
+    {busy
+      ? "Loading…"
+      : user
+        ? user.role === "customer"
+          ? "My bookings"
+          : "Dashboard"
+        : "Sign in"}
+  </button>
+</nav>
 
       <dialog
-        ref={dialog}
         className="account"
+        ref={dialog}
         aria-labelledby="account-title"
+
         onCancel={(e) => {
           if (busy) e.preventDefault();
         }}
+
         onClose={(e) => {
-          e.currentTarget.querySelector("form")?.reset();
-          setItems([]);
+
+          e.currentTarget
+            .querySelector("form")
+            ?.reset();
+
+          setItems(null);
+
         }}
       >
 
         <button
           className="close"
-          aria-label="Close"
           disabled={busy}
+          aria-label="Close"
           onClick={() => dialog.current.close()}
         >
           ×
         </button>
 
         <h2 id="account-title">
+
           {user
-            ? menu?.title || "Account"
-            : register
-            ? "Create account"
-            : "Sign in"}
+            ? "My bookings"
+            : titles[mode]}
+
         </h2>
 
         {message && (
           <p role="status">{message}</p>
         )}
 
-        {/* Logged-in Account */}
-
         {user ? (
+
           <>
-            <p>
-              {user.name} · {user.role}
-            </p>
 
-            {busy && <p>Loading…</p>}
+            <p>{user.name} · Customer</p>
+            {Array.isArray(items) ? (
+  <BookingHistory
+    key={user.id}
+    user={user}
+    items={items}
+    setItems={setItems}
+    busy={busy}
+    setBusy={setBusy}
+    onExpired={clearSession}
+    onApply={apply}
+    onExplore={() => {
+      dialog.current.close();
 
-            {!busy && !message && !items.length && (
-              <p>Nothing here yet.</p>
+      document
+        .querySelector(".finder input")
+        ?.focus();
+    }}
+  />
+) : busy ? (
+  <p role="status">
+    Loading your stays…
+  </p>
+) : null}
+
+            {busy && <p>Working…</p>}
+
+            {/* Owner application */}
+
+            {items?.length === 0 && (
+
+              <>
+
+                <p>No bookings yet.</p>
+
+                <button
+                  className="switch"
+                  disabled={busy}
+                  onClick={apply}
+                >
+                  Apply to list a hotel
+                </button>
+
+              </>
+
             )}
 
-           {user.role === "customer" ? (
+            {/* Booking history */}
 
-  items.length > 0 && (
+            {items?.length > 0 && (
 
-    <BookingHistory
-      items={items}
-      setItems={setItems}
-      busy={busy}
-      setBusy={setBusy}
+              <BookingHistory
+                items={items}
+                setItems={setItems}
+                busy={busy}
+                setBusy={setBusy}
+                onExpired={clearSession}
+              />
 
-      onExpired={() => {
-        clearSession();
+            )}
 
-        setMessage(
-          "Session expired. Sign in again."
-        );
-      }}
-    />
+            {/* Logout */}
 
-  )
-
-) : (
-
-  items.map((item) => (
-
-    <div
-      className="account-row"
-      key={item.id}
-    >
-
-      <b>
-        {item.name} · {item.city}
-      </b>
-
-      <p>{item.status}</p>
-
-    </div>
-
-  ))
-
-)}
             <button
               disabled={busy}
-              onClick={logout}
+
+              onClick={() =>
+                run(async () => {
+
+                  await api.post(
+                    "/auth/logout",
+                    {}
+                  );
+
+                  dialog.current.close();
+
+                  clearSession();
+
+                })
+              }
             >
               Sign out
             </button>
+
           </>
+
         ) : (
 
-          /* Login and Registration Form */
-
           <form
-            key={String(register)}
+            key={mode}
             onSubmit={submit}
           >
 
-            {register && (
+            {/* Registration name */}
+
+            {mode === "register" && (
+
               <label>
-                Full name
+                Name
 
                 <input
                   name="name"
-                  autoComplete="name"
                   required
                 />
               </label>
+
             )}
+
+            {/* Email */}
 
             <label>
               Email
@@ -342,59 +463,134 @@ if (
               <input
                 type="email"
                 name="email"
-                autoComplete="email"
                 required
+                defaultValue={email}
               />
+
             </label>
 
-            <label>
-              Password
+            {/* Reset code */}
 
-              <input
-                type="password"
-                name="password"
-                required
-                minLength={register ? 15 : undefined}
-                autoComplete={
-                  register
-                    ? "new-password"
-                    : "current-password"
-                }
-              />
-            </label>
+            {mode === "reset" && (
 
-            {register && (
+              <label>
+                Code from email
+
+                <input
+                  name="code"
+                  autoComplete="one-time-code"
+                  required
+                />
+              </label>
+
+            )}
+
+            {/* Password */}
+
+            {mode !== "forgot" && (
+
+              <label>
+
+                {mode === "reset"
+                  ? "New password"
+                  : "Password"}
+
+                <input
+                  name="password"
+                  type="password"
+                  required
+
+                  autoComplete={
+                    mode === "login"
+                      ? "current-password"
+                      : "new-password"
+                  }
+
+                  minLength={
+                    mode === "login" ? 1 : 15
+                  }
+                />
+
+              </label>
+
+            )}
+
+            {/* Confirm password */}
+
+            {mode === "reset" && (
+
+              <label>
+                Confirm password
+
+                <input
+                  name="confirm"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                />
+              </label>
+
+            )}
+
+            {["register", "reset"].includes(mode) && (
+
               <small>
-                Use at least 15 characters.
+                At least 15 characters, up to 72 UTF-8 bytes.
               </small>
+
             )}
 
             <button disabled={busy}>
+
               {busy
                 ? "Please wait…"
-                : register
-                ? "Create account"
-                : "Sign in"}
+                : titles[mode]}
+
             </button>
 
+            {/* Forgot password button */}
+
+            {mode === "login" && (
+
+              <button
+                className="switch"
+                type="button"
+                disabled={busy}
+                onClick={() => change("forgot")}
+              >
+                Forgot password?
+              </button>
+
+            )}
+
+            {/* Switch forms */}
+
             <button
-              type="button"
               className="switch"
+              type="button"
               disabled={busy}
-              onClick={() => {
-                setMessage("");
-                setRegister(!register);
-              }}
+
+              onClick={() =>
+                change(
+                  mode === "login"
+                    ? "register"
+                    : "login"
+                )
+              }
             >
-              {register
-                ? "Already registered? Sign in"
-                : "Create a new account"}
+
+              {mode === "login"
+                ? "Create account"
+                : "Back to sign in"}
+
             </button>
 
           </form>
+
         )}
 
       </dialog>
+
     </>
   );
-}
+} 

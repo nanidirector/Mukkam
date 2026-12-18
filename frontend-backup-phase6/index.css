@@ -1,0 +1,917 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap");
+
+/* Global design */
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --ink: #102f32;
+  --accent: #c84820;
+  --line: #dfe5e1;
+  --muted: #576e71;
+}
+
+body {
+  margin: 0;
+  background: #fcfcf9;
+  color: var(--ink);
+  font: 16px/1.5 "DM Sans", system-ui, sans-serif;
+}
+
+main {
+  width: min(1280px, 93%);
+  margin: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+summary,
+select {
+  cursor: pointer;
+}
+
+button,
+.plain,
+.brand,
+.scenes,
+.filters,
+.between,
+.heading,
+nav,
+footer,
+.stepper,
+.rate,
+.perks,
+.thumbs {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+button {
+  border: 0;
+  border-radius: 12px;
+  background: #114b48;
+  color: white;
+  justify-content: center;
+  padding: 12px 19px;
+  font-size: 15px;
+  font-weight: 700;
+  transition: filter 0.2s;
+}
+
+button:hover {
+  filter: brightness(1.12);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid #ea8656;
+  outline-offset: 3px;
+}
+
+.plain {
+  background: none;
+  color: var(--ink);
+  padding: 8px;
+}
+
+.plain:hover,
+nav a:hover {
+  color: var(--accent);
+}
+
+p {
+  color: var(--muted);
+  margin: 8px 0;
+}
+
+h1,
+h2 {
+  font: 400 clamp(32px, 3vw, 43px)/1.1
+    "DM Serif Display", Georgia, serif;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+
+h3 {
+  margin: 10px 0 6px;
+  font-size: 23px;
+  letter-spacing: -0.6px;
+}
+
+h2,
+h3,
+p {
+  overflow-wrap: anywhere;
+}
+
+svg {
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+img {
+  display: block;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+
+img[hidden] {
+  display: none;
+}
+
+/* Navigation */
+
+nav {
+  gap: clamp(12px, 2.5vw, 38px);
+  min-height: 82px;
+  font-weight: 600;
+}
+
+.brand {
+  margin-right: auto;
+  gap: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+}
+
+.brand svg {
+  color: var(--accent);
+  margin-right: 8px;
+}
+
+.brand span {
+  color: var(--accent);
+}
+
+nav > button:last-child {
+  border-radius: 30px;
+}
+
+/* Hero banner */
+
+.hero,
+.picture,
+.cities button {
+  position: relative;
+  overflow: hidden;
+  background-color: #214946;
+}
+
+.hero {
+  height: clamp(390px, 34vw, 485px);
+  border-radius: 28px;
+  background-size: cover;
+  background-position: center 58%;
+  color: white;
+  display: flex;
+  align-items: center;
+  padding: 0 6% 42px;
+  isolation: isolate;
+}
+
+.hero::before,
+.cities button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      #071f24ca,
+      transparent 85%
+    ),
+    linear-gradient(
+      transparent 55%,
+      #071e2455
+    );
+  z-index: -1;
+}
+
+.intro small {
+  letter-spacing: 3px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.intro small::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 37px;
+  height: 2px;
+  background: #ffd293;
+  margin-right: 12px;
+}
+
+h1 {
+  font-size: clamp(56px, 5.8vw, 86px);
+  line-height: 0.99;
+  margin: 16px 0;
+}
+
+h1 em {
+  display: block;
+  color: #ffdeb2;
+}
+
+.intro p {
+  color: white;
+  font-size: 17px;
+}
+
+.scenes {
+  position: absolute;
+  bottom: 82px;
+  right: 4%;
+}
+
+.scenes button {
+  background: #10272852;
+  border: 1px solid #ffffff96;
+  border-radius: 40px;
+  padding: 9px;
+}
+
+.scenes button:first-child {
+  border: 0;
+  padding-inline: 15px;
+}
+
+/* Floating search bar */
+
+.finder {
+  display: grid;
+  grid-template-columns:
+    1.5fr 1.2fr 1.2fr 1.35fr auto;
+  align-items: center;
+  margin: -51px 4% 0;
+  position: relative;
+  z-index: 2;
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 12px 34px #1837341a;
+}
+
+.finder label,
+.party summary {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  column-gap: 8px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 800;
+  min-width: 0;
+}
+
+.finder label {
+  border-right: 1px solid var(--line);
+}
+
+.finder svg {
+  width: 20px;
+  color: #357b70;
+}
+
+.finder input,
+.party span {
+  grid-column: 2;
+  width: 100%;
+  border: 0;
+  background: none;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  padding: 4px 0;
+}
+
+.search {
+  background: var(--accent);
+  height: 62px;
+  padding-inline: 25px;
+  font-size: 17px;
+}
+
+.search svg {
+  color: white;
+}
+
+/* Guest selector */
+
+.party {
+  position: relative;
+}
+
+.party > div {
+  position: absolute;
+  top: 110%;
+  right: 0;
+  width: 240px;
+  background: white;
+  border-radius: 15px;
+  padding: 18px;
+  box-shadow: 0 8px 40px #132d3033;
+}
+
+.stepper {
+  margin-bottom: 15px;
+}
+
+.stepper b {
+  margin-right: auto;
+}
+
+.stepper button {
+  background: #ecf3ef;
+  padding: 7px;
+}
+
+/* Destinations */
+
+#destinations,
+#hotels {
+  margin: 54px 1.6%;
+  scroll-margin-top: 24px;
+}
+
+.heading,
+.between,
+footer {
+  justify-content: space-between;
+}
+
+.heading .plain {
+  color: var(--accent);
+}
+
+.cities {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.cities button {
+  height: clamp(165px, 15vw, 212px);
+  isolation: isolate;
+  border-radius: 19px;
+  justify-content: space-between;
+  align-items: end;
+  padding: 18px;
+  font-size: 21px;
+  letter-spacing: -0.7px;
+}
+
+.cities img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  transition: transform 0.35s;
+}
+
+.cities button::after {
+  background: linear-gradient(
+    transparent 30%,
+    #071f23bd
+  );
+}
+
+.cities button:hover img,
+.stay:hover .picture img {
+  transform: scale(1.045);
+}
+
+.cities svg {
+  margin-bottom: 5px;
+}
+
+/* Filters */
+
+.filters,
+.perks,
+.thumbs {
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+
+select,
+.perks span {
+  background: white;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  font-size: 14px;
+}
+
+select:hover {
+  border-color: #357b70;
+}
+
+/* Hotel cards */
+
+.cards {
+  display: grid;
+  gap: 22px;
+  grid-template-columns:
+    repeat(auto-fill, minmax(min(335px, 100%), 1fr));
+}
+
+.stay,
+.empty,
+.skeleton {
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: white;
+}
+
+.stay {
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.25s;
+}
+
+.stay:hover {
+  box-shadow: 0 12px 35px #18373415;
+}
+
+.picture {
+  height: 222px;
+  color: white;
+}
+
+.picture img {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.35s;
+}
+
+.picture button,
+.dismiss {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: white;
+  border-radius: 50%;
+  padding: 10px;
+  color: var(--ink);
+}
+
+.picture button[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.picture small {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  color: white;
+  background: #09231ec9;
+  padding: 5px 9px;
+  border-radius: 8px;
+}
+
+.copy {
+  padding: 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.copy p {
+  margin-bottom: 20px;
+}
+
+.between {
+  flex-wrap: wrap;
+}
+
+.between:first-child {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.between b {
+  color: #8e4e0b;
+}
+
+.between:last-child {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+
+strong {
+  font-size: 21px;
+}
+
+/* Single hotel layout */
+
+@media (min-width: 760px) {
+  .stay:only-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    align-items: center;
+  }
+
+  .stay:only-child .copy {
+    padding: 28px;
+  }
+
+  .stay:only-child .picture {
+    height: 100%;
+    min-height: 240px;
+  }
+}
+
+/* Loading and empty states */
+
+.empty {
+  padding: 24px;
+}
+
+.skeleton {
+  height: 330px;
+  background: linear-gradient(
+    110deg,
+    #edf1ed 25%,
+    #ffffff 45%,
+    #edf1ed 60%
+  );
+  background-size: 220%;
+  animation: shine 1.2s infinite;
+}
+
+@keyframes shine {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+/* Footer */
+
+footer {
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+/* Hotel details and dialogs */
+
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+dialog {
+  width: min(440px, 94vw);
+  max-height: 90dvh;
+  padding: 28px;
+  border: 0;
+  border-radius: 22px;
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: #0a2426a8;
+  backdrop-filter: blur(5px);
+}
+
+.detail {
+  width: min(860px, 94vw);
+  padding: 0;
+}
+
+.wide {
+  height: clamp(200px, 32vh, 365px);
+}
+
+.inside {
+  padding: 30px;
+}
+
+.inside > h2 {
+  padding-right: 32px;
+}
+
+.thumbs {
+  margin-top: 0;
+}
+
+.thumbs button {
+  width: 78px;
+  height: 58px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.thumbs button[aria-pressed="true"] {
+  outline: 3px solid var(--accent);
+}
+
+.rate {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.rate > div:first-child {
+  margin-right: auto;
+}
+
+.rate small {
+  display: block;
+  color: var(--muted);
+}
+
+.inside h3 {
+  margin-top: 24px;
+}
+
+/* Authentication and bookings */
+
+.account h2 {
+  font-size: 32px;
+  margin-right: 25px;
+}
+
+.account form,
+.account label {
+  display: grid;
+  gap: 8px;
+}
+
+.account form {
+  margin-top: 18px;
+  gap: 14px;
+}
+
+.account label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.account input,
+.account select,
+.desk input {
+  width: 100%;
+  border-radius: 10px;
+  background: white;
+  border: 1px solid var(--line);
+  padding: 11px;
+  font: 400 16px "DM Sans", sans-serif;
+}
+
+.account button {
+  width: 100%;
+}
+
+.account .switch,
+.account .close {
+  color: #12665f;
+  background: none;
+  padding: 6px;
+}
+
+.account .close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 45px;
+  font-size: 25px;
+}
+
+.account-row,
+.account [role="status"] {
+  background: #eff5f2;
+  padding: 15px;
+  border-radius: 13px;
+  margin: 14px 0;
+}
+
+.account-row a,
+.account-row summary {
+  color: #12665f;
+  font-weight: 700;
+}
+
+.account-row details,
+.account-row > button {
+  margin-top: 12px;
+}
+
+[role="alert"] {
+  color: #a12a17;
+}
+
+/* Laptop responsiveness */
+
+@media (max-width: 1120px) {
+  .finder {
+    margin-inline: 2%;
+    padding: 15px;
+  }
+
+  .finder label,
+  .party summary {
+    padding: 0 8px;
+    column-gap: 5px;
+  }
+
+  .finder input,
+  .party span {
+    font-size: 14px;
+  }
+
+  .search {
+    padding-inline: 16px;
+  }
+
+  .cities button {
+    padding: 12px;
+    font-size: 18px;
+  }
+}
+
+/* Tablet responsiveness */
+
+@media (max-width: 950px) {
+  .finder {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .finder label:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .finder label {
+    border: 0;
+  }
+
+  .party > div {
+    left: 0;
+  }
+
+  .cities {
+    display: flex;
+    overflow: auto;
+    padding-bottom: 6px;
+  }
+
+  .cities button {
+    flex: 0 0 195px;
+  }
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 680px) {
+  nav {
+    min-height: 70px;
+    gap: 6px;
+  }
+
+  .brand {
+    font-size: 23px;
+  }
+
+  .brand svg {
+    width: 24px;
+    margin-right: 4px;
+  }
+
+  nav .explore,
+  nav .plain span {
+    display: none;
+  }
+
+  nav > button:last-child {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+
+  .hero {
+    height: 380px;
+    padding-bottom: 95px;
+    border-radius: 20px;
+    background-position: 65% center;
+  }
+
+  .intro p {
+    font-size: 14px;
+    max-width: 265px;
+  }
+
+  h1 {
+    font-size: clamp(40px, 11vw, 58px);
+  }
+
+  .scenes {
+    left: 6%;
+    bottom: 75px;
+  }
+
+  .scenes button {
+    padding: 5px;
+  }
+
+  .finder {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+    gap: 13px 6px;
+    padding: 15px;
+  }
+
+  .finder label,
+  .party summary {
+    padding: 0;
+    column-gap: 2px;
+  }
+
+  .finder input,
+  .party span {
+    grid-column: 1 / -1;
+    font-size: 14px;
+  }
+
+  .search {
+    padding: 10px;
+    height: 52px;
+    font-size: 15px;
+  }
+
+  #destinations,
+  #hotels {
+    margin: 36px 1%;
+  }
+
+  h2 {
+    font-size: 28px;
+  }
+
+  .heading .plain {
+    display: none;
+  }
+
+  .cities {
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .cities button {
+    flex-basis: 162px;
+  }
+
+  .inside,
+  .account {
+    padding: 20px;
+  }
+
+  .between button {
+    padding: 10px 12px;
+  }
+
+  .filters select {
+    width: calc(50% - 5px);
+    padding: 10px 6px;
+  }
+
+  .rate {
+    gap: 10px;
+  }
+
+  .rate > div:first-child {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

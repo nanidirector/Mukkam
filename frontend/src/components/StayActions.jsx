@@ -177,14 +177,11 @@ export default function StayActions({
   }
 
   const eligible =
-    b.status === "confirmed" &&
-    b.checkOut <= today &&
-    !b.payment?.paidAt &&
-    (
-      !b.payment ||
-      b.payment.method === "online"
-    );
-
+  import.meta.env.VITE_ONLINE_PAYMENTS === "true" &&
+  b.status === "confirmed" &&
+  b.checkOut <= today &&
+  !b.payment?.paidAt &&
+  (!b.payment || b.payment.method === "online");
   return (
     <>
 

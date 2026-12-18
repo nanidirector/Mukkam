@@ -7,7 +7,8 @@
     "test": "node --test",
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "migrate": "sequelize-cli db:migrate --config config/migrations.js --migrations-path database/migrations --env development"
+    "migrate": "sequelize-cli db:migrate --config config/migrations.js --migrations-path database/migrations --env development",
+    "test:phase9": "node --env-file=.env --test tests/phase9.test.cjs"
   },
   "keywords": [],
   "author": "",

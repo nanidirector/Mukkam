@@ -1,33 +1,56 @@
 import { useRef, useState } from "react";
+
 import api from "../services/api";
 
-// Convert paise into Indian rupees
+import StayActions from "./StayActions";
 
-function price(paise) {
-  return "₹" + (Number(paise) / 100).toLocaleString("en-IN");
+// ========================================
+// UTILITY FUNCTIONS
+// ========================================
+
+function money(paise) {
+  return (
+    "₹" +
+    (Number(paise) / 100).toLocaleString("en-IN")
+  );
 }
 
-// Room Booking Component
+function date(day) {
+  return new Date(
+    day + "T12:00:00Z"
+  ).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata"
+  });
+}
+
+// ========================================
+// BOOK ROOM COMPONENT
+// ========================================
 
 export function BookRoom({
   hotel,
   room,
   search,
-  onDone,
+  onDone
 }) {
-
   const dialog = useRef(null);
 
   const [customer, setCustomer] = useState(null);
+
   const [booking, setBooking] = useState(null);
+
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
+
+  const [error, setError] = useState("");
 
   const {
     checkIn,
     checkOut,
     roomsBooked,
-    guests,
+    guests
   } = search;
 
   const stay = {
@@ -35,14 +58,22 @@ export function BookRoom({
     checkIn,
     checkOut,
     roomsBooked,
-    guests,
+    guests
   };
 
-  // Verify customer before booking
+  // Open booking confirmation dialog
 
   async function open() {
+    if (busy || dialog.current.open) {
+      return;
+    }
+
     setCustomer(null);
-    setMessage("");
+
+    setBooking(null);
+
+    setError("");
+
     setBusy(true);
 
     dialog.current.showModal();
@@ -53,14 +84,14 @@ export function BookRoom({
       if (data.user?.role === "customer") {
         setCustomer(data.user);
       } else {
-        setMessage(
+        setError(
           "Sign in with a customer account to book."
         );
       }
     } catch (err) {
-      setMessage(
+      setError(
         err.response?.status === 401
-          ? "Close this window and sign in from the top menu."
+          ? "Close the hotel details and sign in to book."
           : "Could not verify your account. Please try again."
       );
     } finally {
@@ -68,16 +99,19 @@ export function BookRoom({
     }
   }
 
-  // Confirm booking
+  // Confirm reservation
 
   async function confirmBooking() {
-    if (busy || !customer || booking) return;
+    if (busy || !customer || booking) {
+      return;
+    }
 
     setBusy(true);
-    setMessage("");
+
+    setError("");
 
     try {
-      // Reuse the same key when retrying a booking
+      // Reuse the same key if a request is retried.
 
       const slot =
         "staytrail:" +
@@ -91,23 +125,29 @@ export function BookRoom({
 
       sessionStorage.setItem(slot, key);
 
-      const { data } = await api.post("/bookings", {
-        ...stay,
-        idempotencyKey: key,
-      });
+      const { data } = await api.post(
+        "/bookings",
+        {
+          ...stay,
+          idempotencyKey: key
+        }
+      );
 
       if (!data.booking?.id) {
-        throw new Error();
+        throw new Error("Missing booking ID");
       }
 
       setBooking(data.booking);
 
       sessionStorage.removeItem(slot);
-
     } catch (err) {
-      setMessage(
+      if (err.response?.status === 401) {
+        setCustomer(null);
+      }
+
+      setError(
         err.response?.data?.message ||
-          "Could not verify the result. Check My bookings or retry this same stay."
+          "Could not confirm the booking. Check My bookings before retrying."
       );
     } finally {
       setBusy(false);
@@ -117,6 +157,7 @@ export function BookRoom({
   return (
     <>
       <button
+        type="button"
         disabled={busy}
         onClick={open}
       >
@@ -127,16 +168,17 @@ export function BookRoom({
         ref={dialog}
         className="account"
         aria-label="Room booking"
-
         onCancel={(e) => {
-          if (busy) e.preventDefault();
+          if (busy) {
+            e.preventDefault();
+          }
         }}
-
         onClose={() => {
-          if (booking) onDone();
+          if (booking) {
+            onDone?.();
+          }
         }}
       >
-
         <h2>
           {booking
             ? "Booking #" + booking.id
@@ -144,13 +186,14 @@ export function BookRoom({
         </h2>
 
         <div className="account-row">
-
           <b>
             {hotel.name} · {room.name}
           </b>
 
           <p>
-            {checkIn} → {checkOut}
+            {date(checkIn)}
+            {" – "}
+            {date(checkOut)}
           </p>
 
           <p>
@@ -158,17 +201,25 @@ export function BookRoom({
           </p>
 
           <b>
-            {booking ? "Total" : "Estimated total"}:{" "}
-            {price(
+            {booking
+              ? "Total"
+              : "Estimated total"}
+            :{" "}
+            {money(
               booking?.totalAmountPaise ??
-              room.totalAmountPaise
+                room.totalAmountPaise
             )}
           </b>
-
         </div>
 
-        {message && (
-          <p role="alert">{message}</p>
+        {busy && (
+          <p role="status">
+            One moment…
+          </p>
+        )}
+
+        {error && (
+          <p role="alert">{error}</p>
         )}
 
         {booking && (
@@ -177,19 +228,18 @@ export function BookRoom({
           </p>
         )}
 
-        {busy && (
-          <p>One moment…</p>
-        )}
-
         {customer && !booking && (
           <>
             <p>
-              Booking for {customer.name}.
-              Cancellation closes at midnight IST
-              on check-in day.
+              Booking for{" "}
+              <b>{customer.name}</b>.
+              Pay at the hotel.
+              Cancellation closes at midnight
+              IST on the check-in date.
             </p>
 
             <button
+              type="button"
               disabled={busy}
               onClick={confirmBooking}
             >
@@ -199,195 +249,505 @@ export function BookRoom({
         )}
 
         <button
+          type="button"
           className="switch"
           disabled={busy}
-          onClick={() => dialog.current.close()}
+          onClick={() =>
+            dialog.current.close()
+          }
         >
           {booking ? "Done" : "Close"}
         </button>
-
       </dialog>
     </>
   );
 }
 
-// Customer Booking History Component
+// ========================================
+// CUSTOMER BOOKING HISTORY COMPONENT
+// ========================================
 
 export function BookingHistory({
-  items,
+  user,
+  items = [],
   setItems,
   busy,
   setBusy,
   onExpired,
+  onApply,
+  onExplore
 }) {
+  const [filter, setFilter] = useState("All");
 
-  const [page, setPage] = useState(1);
-  const [end, setEnd] = useState(false);
+  const [search, setSearch] = useState("");
+
+  const [shown, setShown] = useState(4);
+
+  const [next, setNext] = useState(2);
+
+  const [more, setMore] = useState(
+    items.length >= 20
+  );
+
   const [message, setMessage] = useState("");
+
+  const [error, setError] = useState("");
+
+  // Current Indian date
 
   const today = new Date().toLocaleDateString(
     "sv-SE",
     {
-      timeZone: "Asia/Kolkata",
+      timeZone: "Asia/Kolkata"
     }
   );
 
-  // Common error handling
+  // Customer profile information
+
+  const name =
+    user?.name?.trim() || "Guest";
+
+  const initials = name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
+
+  const hotel = (booking) =>
+    booking.room?.hotel?.name ||
+    "Hotel stay";
+
+  // Search and filter bookings
+
+  const query = search.trim().toLowerCase();
+
+  const visible = items.filter((booking) => {
+    const text = [
+      hotel(booking),
+      booking.room?.name,
+      "#" + booking.id,
+      booking.checkIn,
+      booking.checkOut
+    ].join(" ");
+
+    const matchesFilter =
+      filter === "All" ||
+      booking.status === filter.toLowerCase();
+
+    const matchesSearch = text
+      .toLowerCase()
+      .includes(query);
+
+    return matchesFilter && matchesSearch;
+  });
+
+  // ========================================
+  // CENTRALIZED REQUEST HANDLING
+  // ========================================
 
   async function run(action) {
     if (busy) return;
 
     setBusy(true);
+
     setMessage("");
+
+    setError("");
 
     try {
       await action();
-
     } catch (err) {
       if (err.response?.status === 401) {
-        return onExpired();
+        onExpired?.();
+
+        return;
       }
 
-      setMessage(
+      setError(
         err.response?.data?.message ||
-          "Could not verify the result. Reopen My bookings to refresh."
+          "Couldn't complete the request. Please try again."
       );
-
     } finally {
       setBusy(false);
     }
   }
 
-  // Cancel booking
+  // ========================================
+  // LOAD OLDER BOOKINGS
+  // ========================================
 
-  function cancel(item) {
+  function loadMore() {
+    run(async () => {
+      const { data } = await api.get(
+        "/bookings",
+        {
+          params: {
+            page: next
+          }
+        }
+      );
 
+      const ids = new Set(
+        items.map((booking) => booking.id)
+      );
+
+      const fresh = data.bookings.filter(
+        (booking) => !ids.has(booking.id)
+      );
+
+      setItems((old) => [
+        ...old,
+        ...fresh
+      ]);
+
+      setNext(next + 1);
+
+      setShown((number) => number + 4);
+
+      setMore(
+        fresh.length > 0 &&
+          (data.pages != null
+            ? next < data.pages
+            : data.bookings.length === 20)
+      );
+    });
+  }
+
+  // ========================================
+  // CANCEL BOOKING
+  // ========================================
+
+  function cancel(booking) {
     const confirmed = window.confirm(
-      `Cancel booking #${item.id} for ${item.checkIn}?`
+      `Cancel booking #${booking.id} at ${hotel(
+        booking
+      )} for ${date(booking.checkIn)}?`
     );
 
     if (!confirmed) return;
 
     run(async () => {
-
       const { data } = await api.patch(
-        `/bookings/${item.id}/cancel`,
-        {}
+        `/bookings/${booking.id}/cancel`
       );
 
-      if (data.booking?.status !== "cancelled") {
-        throw new Error();
+      if (
+        data.booking?.status !== "cancelled"
+      ) {
+        throw new Error(
+          "Cancellation was not confirmed"
+        );
       }
 
-      setItems((list) =>
-        list.map((booking) =>
-          booking.id === item.id
+      setItems((old) =>
+        old.map((item) =>
+          item.id === booking.id
             ? {
-                ...booking,
-                status: "cancelled",
+                ...item,
+                status: "cancelled"
               }
-            : booking
+            : item
         )
       );
 
-    });
-  }
-
-  // Load additional bookings
-
-  function more() {
-
-    run(async () => {
-
-      const { data } = await api.get("/bookings", {
-        params: {
-          page: page + 1,
-        },
-      });
-
-      const next = data.bookings.filter(
-        (booking) =>
-          !items.some((old) => old.id === booking.id)
+      setMessage(
+        `Booking #${booking.id} cancelled.`
       );
-
-      if (!next.length) {
-        return setEnd(true);
-      }
-
-      setItems((list) => [
-        ...list,
-        ...next,
-      ]);
-
-      setPage(page + 1);
-
     });
   }
+
+  // ========================================
+  // PRINT BOOKING CONFIRMATION
+  // ========================================
+
+  function printStay(event) {
+    const ticket =
+      event.currentTarget.closest("article");
+
+    ticket.classList.add("print-stay");
+
+    try {
+      window.print();
+    } finally {
+      ticket.classList.remove("print-stay");
+    }
+  }
+
+  // ========================================
+  // CUSTOMER INTERFACE
+  // ========================================
 
   return (
-    <>
+    <section className="trips">
+      {/* Customer profile banner */}
+
+      <div className="traveller">
+        <span aria-hidden="true">
+          {initials}
+        </span>
+
+        <div>
+          <small>
+            STAYTRAIL · TRAVELLER
+          </small>
+
+          <h3>{name}</h3>
+
+          <div>{user?.email}</div>
+        </div>
+
+        {onExplore && (
+          <button
+            disabled={busy}
+            onClick={onExplore}
+          >
+            Find a stay ↗
+          </button>
+        )}
+      </div>
+
+      {/* Empty booking history */}
+
+      {!items.length ? (
+        <div className="no-trips">
+          <h3>
+            Your first trip starts here
+          </h3>
+
+          <p>
+            After you book a room, you can
+            manage your stay here.
+          </p>
+
+          {onApply && (
+            <button
+              className="switch"
+              disabled={busy}
+              onClick={onApply}
+            >
+              Apply to list a hotel
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="trip-tools">
+          {[
+            "All",
+            "Confirmed",
+            "Completed",
+            "Cancelled"
+          ].map((label) => (
+            <button
+              key={label}
+              aria-pressed={filter === label}
+              onClick={() => {
+                setFilter(label);
+
+                setShown(4);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+
+          <input
+            type="search"
+            placeholder="Hotel, room or booking ID"
+            aria-label="Search loaded bookings"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+
+              setShown(4);
+            }}
+          />
+        </div>
+      )}
+
+      {/* Loading and error messages */}
+
+      {busy && (
+        <p role="status">
+          Updating your bookings…
+        </p>
+      )}
 
       {message && (
-        <p role="alert">{message}</p>
+        <p role="status">{message}</p>
       )}
 
-      {items.map((booking) => (
+      {error && (
+        <p role="alert">{error}</p>
+      )}
 
-        <div
-          className="account-row"
-          key={booking.id}
-        >
-
-          <b>
-            #{booking.id} ·{" "}
-            {booking.room?.hotel?.name || "Hotel"}
-          </b>
-
+      {items.length > 0 &&
+        !visible.length && (
           <p>
-            {booking.room?.name} · {booking.status}
+            No matches in the bookings
+            loaded so far.
           </p>
+        )}
 
-          <p>
-            {booking.checkIn} → {booking.checkOut}
-          </p>
+      {/* Booking cards */}
 
-          <p>
-            Rooms: {booking.roomsBooked} ·
-            Guests: {booking.guests}
-          </p>
+      {visible
+        .slice(0, shown)
+        .map((booking) => {
+          const nights =
+            (Date.parse(booking.checkOut) -
+              Date.parse(booking.checkIn)) /
+            86400000;
 
-          <b>
-            {price(booking.totalAmountPaise)} total
-          </b>
+          const cancellable =
+            booking.status === "confirmed" &&
+            booking.checkIn > today;
 
-          {booking.status === "confirmed" &&
-            booking.checkIn > today && (
+          const payment =
+            booking.payment?.paidAt
+              ? "Paid"
+              : booking.status === "cancelled"
+                ? "Cancelled"
+                : booking.payment
+                  ? "Payment pending"
+                  : "Pay at hotel";
 
-              <button
-                className="switch"
-                disabled={busy}
-                onClick={() => cancel(booking)}
-              >
-                Cancel booking
-              </button>
+          return (
+            <article
+              key={booking.id}
+              className="ticket"
+            >
+              {/* Hotel information */}
 
-            )}
+              <div className="ticket-head">
+                <div>
+                  <small>
+                    STAYTRAIL · BOOKING #
+                    {booking.id}
+                  </small>
 
-        </div>
-      ))}
+                  <h3>
+                    {hotel(booking)}
+                  </h3>
 
-      {end ? (
-        <p>End of booking history.</p>
-      ) : (
+                  <p>
+                    {booking.room?.name ||
+                      "Room"}
+
+                    {" · "}
+
+                    {nights} night
+                    {nights !== 1 && "s"}
+                  </p>
+                </div>
+
+                <span
+                  className={booking.status}
+                >
+                  {booking.status}
+                </span>
+              </div>
+
+              {/* Booking information */}
+
+              <div className="ticket-info">
+                <div>
+                  <small>Check-in</small>
+
+                  {date(booking.checkIn)}
+                </div>
+
+                <div>
+                  <small>Check-out</small>
+
+                  {date(booking.checkOut)}
+                </div>
+
+                <div>
+                  <small>Reservation</small>
+
+                  {booking.guests} guest
+                  {booking.guests !== 1 &&
+                    "s"}
+
+                  {" · "}
+
+                  {booking.roomsBooked} room
+                  {booking.roomsBooked !==
+                    1 && "s"}
+                </div>
+
+                <div>
+                  <small>
+                    Total · {payment}
+                  </small>
+
+                  {money(
+                    booking.totalAmountPaise
+                  )}
+                </div>
+              </div>
+
+              {/* Booking actions */}
+
+              <div className="ticket-actions">
+                <button
+                  disabled={busy}
+                  onClick={printStay}
+                >
+                  Print / Save PDF
+                </button>
+
+                {cancellable && (
+                  <button
+                    className="cancel-stay"
+                    disabled={busy}
+                    onClick={() =>
+                      cancel(booking)
+                    }
+                  >
+                    Cancel booking
+                  </button>
+                )}
+              </div>
+
+              {/* Reviews and payment actions */}
+
+              <div className="ticket-review">
+                <StayActions
+                  booking={booking}
+                  today={today}
+                  busy={busy}
+                  run={run}
+                  setItems={setItems}
+                />
+              </div>
+            </article>
+          );
+        })}
+
+      {/* Pagination */}
+
+      {visible.length > shown ? (
         <button
-          disabled={busy}
-          className="switch"
-          onClick={more}
+          className="older"
+          onClick={() =>
+            setShown(shown + 4)
+          }
         >
-          Load more
+          Show more stays
         </button>
+      ) : (
+        more && (
+          <button
+            className="older"
+            disabled={busy}
+            onClick={loadMore}
+          >
+            Load older bookings
+          </button>
+        )
       )}
-
-    </>
+    </section>
   );
 }
