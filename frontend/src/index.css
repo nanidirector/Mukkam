@@ -1381,3 +1381,38 @@ dialog::backdrop {
     box-shadow: none;
   }
 }
+/* Designer credit */
+
+#root {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+
+#root > main {
+    margin: 0 auto;
+}
+
+.mukkam-credit {
+    display: block;
+    margin-top: auto;
+    padding: 24px 16px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.4px;
+    color: #64748b;
+    background: #faf9f5;
+    border-top: 1px solid #e5e7eb;
+}
+
+.mukkam-credit strong {
+    color: #153c39;
+    font-weight: 700;
+    transition: color 0.3s ease;
+}
+
+.mukkam-credit strong:hover {
+    color: #c45430;
+}

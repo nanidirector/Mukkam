@@ -269,7 +269,7 @@ export default function Navbar({onSaved}) {
       <nav>
   <a className="brand" href="#">
     <Compass size={31} />
-    Stay<span>Trail</span>
+    Muk<span>Kam</span>
   </a>
 
   <a className="explore" href="#destinations">

@@ -724,7 +724,7 @@ export default function Dashboard({
         <a className="brand" href="#">
           <Compass />
 
-          Stay<span>Trail</span>
+          Muk<span>Kam</span>
         </a>
 
         <button
@@ -762,7 +762,7 @@ export default function Dashboard({
             <div className="brand">
               <Compass />
 
-              Stay<span>Trail</span>
+              Muk<span>Kam</span>
             </div>
 
             <div className="menu">
