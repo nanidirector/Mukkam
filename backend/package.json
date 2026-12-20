@@ -8,7 +8,8 @@
     "start": "node server.js",
     "dev": "nodemon server.js",
     "migrate": "sequelize-cli db:migrate --config config/migrations.js --migrations-path database/migrations --env development",
-    "test:phase9": "node --env-file=.env --test tests/phase9.test.cjs"
+    "test:phase9": "node --env-file=.env --test tests/phase9.test.cjs",
+    "migrate:production": "sequelize-cli db:migrate --config config/mukkam-migrations.js --migrations-path database/migrations --env production && node routes/bookingRoutes.js && node routes/recoveryRoutes.js"
   },
   "keywords": [],
   "author": "",
