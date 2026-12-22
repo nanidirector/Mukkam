@@ -720,7 +720,7 @@ export default function App() {
       )}
 
       <footer>
-        <span>StayTrail · India</span>
+        <span>Mukkam · India</span>
 
         <a href="#">Back to top ↑</a>
       </footer>
